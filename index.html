@@ -221,6 +221,10 @@ body:not(.dark) :is(nav button.active, #cloud-sync, .home-actions button:first-c
   border-color: #307780;
 }
 body:not(.dark) .metric-icon { color: #236670; background: #d3f0efbd; }
+
+.featured-charts { display: grid; margin-top: 20px; gap: 16px; }
+.featured-chart { min-width: 0; border-top: 1px solid currentColor; padding-top: 13px; overflow-x: auto; }
+.featured-chart h3 { margin: 0 0 8px; }
 </style>
 <header class="app-header">
   <div class="topbar">
@@ -293,8 +297,8 @@ function home() {
   ).join('');
   const summary = featured
     ? '<h3>'+esc(featured.title)+'</h3><p>'+esc(featured.status)+(featured.description ? ' · '+esc(featured.description) : '')+'</p>'
-      +progress(featured)+(s.prefs.graphs ? featured.tools.filter(tool => tool.name === 'Pareto').map(pareto).join('') : '')
-      +btn('Apri fascicolo',"openCase('"+featured.id+"')")
+      +progress(featured)+btn('Apri fascicolo',"openCase('"+featured.id+"')")
+      +(s.prefs.graphs ? featuredCharts(featured) : '')
     : '<p>Nessun fascicolo in corso.</p>';
   const showStats = s.prefs.stats !== false;
   $('main').innerHTML = '<div class="home-workspace'+(showStats?'':' no-stats')+'">'
@@ -304,6 +308,14 @@ function home() {
     +btn('Analisi rapida',"go('Strumenti')")+btn('Academy',"go('Academy')")+'</div>'
     +'<section '+(s.prefs.favorites===false?'hidden':'')+'><h3>Strumenti preferiti</h3><div class="row">'
     +s.prefs.favs.map(name => btn(name,"quick('"+name+"')")).join('')+'</div></section>';
+}
+function featuredCharts(item) {
+  const charts = item.tools
+    .filter(tool => ['Pareto', 'Ishikawa'].includes(tool.name) &&
+      Object.values(tool.data).some(value => typeof value === 'string' && value.trim()))
+    .map(tool => '<div class="featured-chart"><h3>'+esc(tool.name)+'</h3>'
+      +(tool.name === 'Pareto' ? pareto(tool) : fish(tool))+'</div>');
+  return charts.length ? '<div class="featured-charts">'+charts.join('')+'</div>' : '';
 }
 function progress(c){let n=c.actions.length,d=c.actions.filter(a=>a.done).length;return '<p>Azioni completate: '+d+' / '+n+'</p><div class="bar"><i style="width:'+(n?100*d/n:0)+'%"></i></div>'}
 function archive(){ $('main').innerHTML='<section><div class="row"><h2>Fascicoli</h2>'+btn('Nuovo','newCase()')+'</div><input id="search" placeholder="Cerca titolo, codice, processo, descrizione" oninput="listCases()"><select id="filter" onchange="listCases()"><option>Tutti</option><option>Aperto</option><option>In analisi</option><option>Chiuso</option></select><div id="results"></div></section>';listCases()}
