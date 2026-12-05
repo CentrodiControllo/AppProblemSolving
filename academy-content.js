@@ -196,7 +196,7 @@ const academyModules = [
           {
             "question": "L'accordo prova che entrambi giudicano bene?",
             "options": [
-              "Si",
+              "Sì",
               "No, serve un riferimento"
             ],
             "correct": 1,
@@ -412,22 +412,24 @@ const academyModules = [
         "solution": "22 su 200 = 11%, oltre il limite superiore.",
         "questions": [
           {
-            "question": "Il 10o lotto e fuori controllo?",
+            "question": "Il 10º lotto è fuori controllo secondo la carta p?",
             "options": [
-              "Si",
-              "No"
+              "No, perché il limite alto sale all’11% quando si osserva il decimo lotto.",
+              "Sì, perché l’11,0% supera il limite alto del 7,40% stimato sui primi nove lotti.",
+              "No, perché il 7,40% è la media del processo e il confronto va fatto solo con la specifica."
             ],
-            "correct": 0,
-            "explanation": "11% supera 7,40%."
+            "correct": 1,
+            "explanation": "Per valutare il 10º lotto si usa il limite calcolato sui primi nove. Il suo 11,0% supera il 7,40%."
           },
           {
-            "question": "Quale sequenza va indagata?",
+            "question": "Applicando la regola dei sei punti consecutivi in salita, quale sequenza di percentuali segnala una possibile deriva?",
             "options": [
-              "Sei punti sempre crescenti",
-              "Un singolo punto vicino alla media"
+              "3,0 – 3,2 – 3,4 – 3,3 – 3,6 – 3,8",
+              "3,2 – 3,2 – 3,4 – 3,5 – 3,7 – 3,9",
+              "3,0 – 3,2 – 3,4 – 3,6 – 3,8 – 4,0"
             ],
-            "correct": 0,
-            "explanation": "Una crescita consecutiva può segnalare deriva."
+            "correct": 2,
+            "explanation": "Solo nella terza sequenza tutti e sei i punti crescono consecutivamente, anche se restano sotto il limite alto."
           }
         ],
         "lab": [
@@ -715,25 +717,27 @@ const academyModules = [
         "lesson": "Welch confronta le medie di due gruppi indipendenti senza imporre varianze uguali. Valuta insieme significatività statistica, ampiezza della differenza e impatto pratico.",
         "example": "Con 12 pezzi per gruppo, medie 8,95 e 8,20 V e s 0,47 e 0,23 V, SE=0,151, t=4,97, gdl circa 16. Differenza 0,75 V e IC 95% da 0,43 a 1,07 V.",
         "exercise": "Interpreta l'intervallo rispetto a zero e rispetto a un vantaggio minimo di 0,50 V.",
-        "solution": "L'intervallo esclude zero, ma comprende valori minori di 0,50 V. Il vantaggio minimo non e dimostrato.",
+        "solution": "L'intervallo esclude zero, ma comprende valori minori di 0,50 V. Il vantaggio minimo non è dimostrato.",
         "questions": [
           {
-            "question": "Qual è la differenza stimata?",
+            "question": "Con medie di 8,95 V e 8,20 V e un errore standard di 0,151 V, qual è la statistica t di Welch?",
             "options": [
-              "0,47 V",
-              "0,75 V"
-            ],
-            "correct": 1,
-            "explanation": "8,95 meno 8,20."
-          },
-          {
-            "question": "Welch richiede varianze uguali?",
-            "options": [
-              "No",
-              "Si"
+              "4,97",
+              "0,75",
+              "5,69"
             ],
             "correct": 0,
-            "explanation": "L'errore standard usa le due varianze separatamente."
+            "explanation": "La differenza è 0,75 V. Dividendo per l’errore standard di 0,151 V si ottiene circa 4,97. Il valore 5,69 si ottiene usando solo la deviazione del primo gruppo."
+          },
+          {
+            "question": "Con un intervallo al 95% da 0,43 a 1,07 V, puoi concludere che il vantaggio è almeno 0,50 V?",
+            "options": [
+              "Sì, perché la differenza stimata è 0,75 V.",
+              "Sì, perché l’intervallo al 95% esclude lo zero.",
+              "No, perché l’intervallo contiene anche vantaggi inferiori a 0,50 V."
+            ],
+            "correct": 2,
+            "explanation": "Escludere zero indica una differenza positiva. Per sostenere il vantaggio minimo, anche l’estremo inferiore dovrebbe raggiungere 0,50 V."
           }
         ]
       }
@@ -831,8 +835,8 @@ const academyModules = [
         "level": "Avanzato",
         "lesson": "Cp e Cpk usano la variabilità entro sottogruppi su un processo stabile. Pp e Ppk descrivono la prestazione usando la variabilità totale del periodo. Cpk e Ppk considerano anche il centraggio.",
         "example": "Limiti XRF 2,0 e 4,0. Media 3,10 e deviazione campionaria totale 0,183. Sulle dieci misure si ottengono Pp=1,83 e Ppk=1,64. Per chiamarli Cp e Cpk serve una stima separata entro sottogruppi.",
-        "exercise": "Spiega perche Ppk e minore di Pp.",
-        "solution": "La media 3,10 e più vicina al limite superiore 4,0.",
+        "exercise": "Spiega perché Ppk è minore di Pp.",
+        "solution": "La media 3,10 è più vicina al limite superiore 4,0.",
         "questions": [
           {
             "question": "Quali indici usano la variabilità totale?",
@@ -1273,25 +1277,27 @@ const academyModules = [
         "lesson": "Dati didattici inventati. Calcola media, deviazione campionaria e prestazione totale usando limiti 2,0 e 4,0.",
         "example": "Usa la deviazione totale delle dieci misure.",
         "exercise": "Calcola Pp e Ppk e indica il limite più vicino.",
-        "solution": "Media 3,10; s=0,183; Pp=1,83; Ppk=1,64. Il limite superiore e il più vicino.",
+        "solution": "Media 3,10; s=0,183; Pp=1,83; Ppk=1,64. Il limite superiore è il più vicino.",
         "questions": [
           {
-            "question": "Qual è la media?",
+            "question": "Dalle dieci misure nella tabella, quanto vale la media dello spessore?",
             "options": [
-              "3,10",
-              "3,30"
+              "3,09 µm",
+              "3,10 µm",
+              "3,11 µm"
             ],
-            "correct": 0,
-            "explanation": "Somma 31,0 divisa per 10."
+            "correct": 1,
+            "explanation": "La somma delle dieci misure è 31,0 µm. Dividendo per 10 si ottiene 3,10 µm."
           },
           {
-            "question": "Qual è Ppk?",
+            "question": "Con media 3,10 µm, deviazione standard 0,183 µm e limiti 2,0 e 4,0 µm, quanto vale Ppk?",
             "options": [
+              "2,00",
               "1,83",
               "1,64"
             ],
-            "correct": 1,
-            "explanation": "La distanza dal limite vicino e 0,90."
+            "correct": 2,
+            "explanation": "Si usa la distanza dal limite più vicino, 4,0 − 3,10 = 0,90 µm. Ppk vale 0,90 ÷ (3 × 0,183), circa 1,64. Il valore 2,00 deriva dal limite più lontano e 1,83 è Pp."
           }
         ],
         "lab": [
@@ -1351,7 +1357,7 @@ const academyModules = [
         "lesson": "Dati didattici inventati. Traccia la frazione di pezzi non conformi per lotto. Stima i limiti dai primi nove lotti, poi confronta il decimo.",
         "example": "Usa la frazione totale 63/1800 e n=200 per lotto.",
         "exercise": "Calcola il limite alto e interpreta il decimo lotto.",
-        "solution": "Limite 7,40%; decimo lotto 11%. Indaga cosa e cambiato.",
+        "solution": "Limite 7,40%; decimo lotto 11%. Indaga cosa è cambiato.",
         "questions": [
           {
             "question": "Qual è la frazione del decimo lotto?",
