@@ -245,6 +245,43 @@ body:not(.dark) .metric-icon { color: #236670; background: #d3f0efbd; }
   .featured-charts { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
   .featured-progress { margin-left: 0; }
 }
+
+/* Home e comandi di apertura su una schermata più compatta */
+header.app-header, main { width: min(100% - 32px, 1060px); }
+header.app-header { gap: 8px; padding: 12px 16px; margin-top: 12px; }
+.topbar { gap: 7px 12px; }
+header h1 { font-size: 1.24em; }
+.header-actions { gap: 6px; }
+.header-actions button { min-height: 34px; padding: 5px 9px; font-size: .88em; }
+#cloud-account { font-size: .78em; }
+.app-header nav button { min-height: 36px; padding: 5px 8px; font-size: .92em; }
+#cloud-status { font-size: .78em; }
+main { padding-top: 11px; }
+.home-actions { gap: 8px; margin-bottom: 10px; }
+.home-actions button { padding: 6px 9px; font-size: .9em; }
+.home-workspace { grid-template-columns: minmax(124px, 158px) minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
+.home-feature { padding: 14px 16px; }
+.featured-heading { margin-bottom: 8px; }
+.featured-heading h2 { font-size: clamp(1.2em, 2.1vw, 1.55em); }
+.home-feature > h3 { margin: 0 0 3px; }
+.home-feature > p { margin: 4px 0 8px; }
+.home-feature > button { padding: 6px 10px; font-size: .91em; }
+.featured-charts { margin-top: 10px; }
+.featured-chart { padding: 7px; }
+.featured-chart svg { max-height: 103px; }
+.home-favorites { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; padding: 9px 14px; }
+.home-favorites h3 { margin: 0; font-size: .96em; }
+.home-favorites button { padding: 5px 8px; font-size: .86em; }
+@media (max-width: 720px) {
+  header.app-header, main { width: calc(100% - 20px); }
+  .home-workspace { grid-template-columns: minmax(105px, 126px) minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .home-workspace { grid-template-columns: minmax(0, 1fr); }
+  .home-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .home-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .home-actions button { overflow-wrap: anywhere; }
+}
 </style>
 <header class="app-header">
   <div class="topbar">
@@ -321,14 +358,14 @@ function home() {
       +(s.prefs.graphs ? featuredCharts(featured) : '')
     : '<p>Nessun fascicolo in corso.</p>';
   const showStats = s.prefs.stats !== false;
-  $('main').innerHTML = '<div class="home-workspace'+(showStats?'':' no-stats')+'">'
+  $('main').innerHTML = '<div class="grid home-actions">'+btn('＋ Nuovo fascicolo','newCase()')
+    +btn('Analisi rapida',"go('Strumenti')")+btn('Academy',"go('Academy')")+'</div>'
+    +'<div class="home-workspace'+(showStats?'':' no-stats')+'">'
     +(showStats?'<div class="home-metrics">'+cards+'</div>':'')
     +'<section class="home-feature"><div class="featured-heading"><h2>Fascicolo in evidenza</h2>'
     +(featured?'<div class="featured-progress">'+progress(featured)+'</div>':'')
     +'</div>'+summary+'</section></div>'
-    +'<div class="grid home-actions">'+btn('＋ Nuovo fascicolo','newCase()')
-    +btn('Analisi rapida',"go('Strumenti')")+btn('Academy',"go('Academy')")+'</div>'
-    +'<section '+(s.prefs.favorites===false?'hidden':'')+'><h3>Strumenti preferiti</h3><div class="row">'
+    +'<section class="home-favorites" '+(s.prefs.favorites===false?'hidden':'')+'><h3>Strumenti preferiti</h3><div class="row">'
     +s.prefs.favs.map(name => btn(name,"quick('"+name+"')")).join('')+'</div></section>';
 }
 function featuredCharts(item) {
