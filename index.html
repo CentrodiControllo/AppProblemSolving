@@ -1,8 +1,182 @@
 <!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AppProblemSolving</title><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#C5E8D6"><style>
-*{box-sizing:border-box}body{--accent:#C5E8D6;--ink:#285E49;--panel:#ffffffb8;margin:0;font:16px system-ui;color:var(--ink);background:linear-gradient(125deg,#edf8f2,var(--accent),#e8e2f5) fixed;min-height:100vh}body.dark{--ink:#e0f5e9;--panel:#243e36;background:#142b25}header,main{max-width:1100px;margin:auto;padding:20px}header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:24px;margin:0;flex:1}nav{display:flex;gap:8px;flex-wrap:wrap}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #789e8b88;border-radius:12px;padding:10px;background:var(--panel)}button{cursor:pointer}button:hover,button.active{background:var(--accent);color:#285E49}section,.panel{background:var(--panel);border:1px solid #fff9;border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 8px 25px #315d4914;backdrop-filter:blur(16px)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}label{display:block;margin:10px 0 4px}input,textarea,select{max-width:100%}textarea{width:100%;min-height:90px}input[type=text]{width:100%}small{opacity:.8}h2,h3{margin-top:0}.bar{height:12px;background:#a5b9ad55;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#467c65}.danger{color:#a52a38}dialog{border:0;border-radius:20px;background:var(--panel);color:var(--ink);max-width:95vw;width:650px;backdrop-filter:blur(20px)}dialog::backdrop{background:#0005}pre{white-space:pre-wrap} @media print{header,button,nav,.noprint{display:none!important}body{background:white;color:black}section{box-shadow:none}}
-body:not(.dark){background:radial-gradient(ellipse at 10% 20%,#91c9ac 0%,transparent 48%),radial-gradient(ellipse at 85% 70%,color-mix(in srgb,var(--accent),#77b79a 35%),transparent 55%),linear-gradient(125deg,#e3f5ed,#f2faf6);background-attachment:fixed}
-body:not(.dark) header,body:not(.dark) section,body:not(.dark) .panel{background:linear-gradient(145deg,#ffffff80,#ffffff25 48%,#ffffff50);border:1px solid #ffffffd9;box-shadow:inset 0 2px 3px #fff,inset 0 -2px 4px #ffffff80,inset 2px 0 3px #ffffff70,0 8px 20px #316b4925;-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px)}
-header{border-radius:0 0 22px 22px}nav{width:100%}nav button{flex:1}body:not(.dark) button{background:linear-gradient(165deg,#fff 0%,var(--accent) 42%,color-mix(in srgb,var(--accent),#78b49a 30%) 55%,#e8fff1 100%);border:1px solid #ffffffde;box-shadow:inset 0 2px 3px white,inset 0 -2px 3px #ffffffaa,0 4px 9px #376d5030}body:not(.dark) button.active{outline:2px solid #467c65;outline-offset:-2px}body:not(.dark) input,body:not(.dark) textarea,body:not(.dark) select{background:#ffffffb0;border-color:#ffffffee}body:not(.dark) dialog{background:#edf8f2}dialog{max-height:90vh;overflow:auto}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #467c65;outline-offset:2px}@media(max-width:600px){header,main{padding:12px}section,.panel{padding:14px}nav button{font-size:13px;padding:8px}.grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}section,.panel,dialog{border-radius:var(--round,22px)}body:not(.dark) section,body:not(.dark) .panel{background:linear-gradient(145deg,rgba(255,255,255,var(--glass,.5)),#ffffff25 48%,rgba(255,255,255,var(--glass,.5)))}[hidden]{display:none!important}</style><header><h1 id="brand"></h1><button onclick="custom()">⚙ Personalizza</button><button onclick="backup()">Backup</button><button onclick="document.getElementById('restore').click()">Importa</button><input hidden type="file" id="restore" accept=".json" onchange="restoreFile(this)"><nav id="nav"></nav></header><aside style="max-width:1100px;margin:auto;padding:0 20px">
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  --accent: #c5e8d6;
+  --canvas: #f3f5f2;
+  --surface: #fff;
+  --ink: #192722;
+  --muted: #52635b;
+  --line: #dce4dd;
+  --primary: #245c48;
+  --on-primary: #fff;
+  --danger: #a12939;
+  margin: 0;
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--ink);
+  line-height: 1.5;
+}
+body.dark {
+  color-scheme: dark;
+  --canvas: #141d19;
+  --surface: #1c2822;
+  --ink: #edf4ef;
+  --muted: #b2c4b8;
+  --line: #36493f;
+  --primary: #a5dbc2;
+  --on-primary: #15291e;
+  --danger: #ff9aa7;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button, input, select, textarea {
+  min-height: 42px;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: .54em .8em;
+  background: var(--surface);
+}
+button { cursor: pointer; font-weight: 600; }
+button:hover:not(:disabled) { border-color: var(--primary); }
+button:disabled { opacity: .55; cursor: wait; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+label { display: block; margin: .75em 0 .24em; font-weight: 600; }
+textarea { width: 100%; min-height: 98px; resize: vertical; }
+input[type=checkbox], input[type=color], input[type=range] { min-height: auto; }
+input[type=checkbox] { accent-color: var(--primary); }
+h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
+p { margin: .6em 0; }
+h2 { font-size: 1.25em; line-height: 1.24; letter-spacing: -.025em; }
+h3 { font-size: 1.075em; line-height: 1.35; }
+small { color: var(--muted); }
+.layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) minmax(260px, 290px);
+  align-items: start;
+  gap: 24px;
+  max-width: 1520px;
+  padding: 28px;
+  margin: auto;
+  min-height: 100vh;
+}
+.sidebar {
+  position: sticky;
+  top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  min-height: min(660px, calc(100vh - 56px));
+  padding: 19px 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+}
+.brand { display: flex; align-items: center; gap: 9px; }
+.brand img { flex: 0 0 33px; width: 33px; height: 33px; }
+.brand h1 { font-size: .99em; line-height: 1.25; letter-spacing: -.035em; }
+nav, .utilities { display: grid; gap: 5px; }
+nav button, .utilities button { border-color: transparent; background: transparent; text-align: left; }
+nav button { width: 100%; }
+nav button.active {
+  background: color-mix(in srgb, var(--accent) 32%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  color: var(--ink);
+}
+.utilities { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; }
+.utilities button { color: var(--muted); font-size: .9em; }
+.sync-link { display: none; }
+main { min-width: 0; }
+section, .panel, dialog {
+  border: 1px solid var(--line);
+  border-radius: var(--round, 22px);
+  background: color-mix(in srgb, var(--surface), var(--canvas) calc((1 - var(--glass, .5)) * 12%));
+  padding: clamp(16px, 2.2vw, 26px);
+}
+section, .panel { margin-bottom: 16px; }
+section .panel, section section { border-radius: min(var(--round, 22px), 14px); }
+section :is(input:not([type]), input[type=text], select) { margin: 0 0 .25em; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; }
+.row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.page-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin: 5px 0 22px; }
+.page-heading h2 { font-size: clamp(1.7em, 3vw, 2.35em); letter-spacing: -.055em; }
+.primary, #cloud-sync, #cloud-login button {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.primary:hover:not(:disabled), #cloud-sync:hover:not(:disabled), #cloud-login button:hover:not(:disabled) { filter: brightness(1.1); }
+.metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 16px; }
+.metric { margin: 0; min-height: 108px; padding: 16px; }
+.metric small { display: block; font-size: .82em; overflow-wrap: anywhere; }
+.metric strong { display: block; margin-top: 5px; font-size: 2.15em; line-height: 1.13; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.feature { border-top: 3px solid var(--accent); }
+.feature h2 { margin-bottom: 14px; }
+.feature h3 { font-size: 1.2em; }
+.feature p { color: var(--muted); }
+.feature button { margin-top: 16px; }
+.bar { height: 8px; background: var(--line); border-radius: 20px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--primary); }
+.quick-tools h2 { margin-bottom: 12px; }
+.empty { padding: .85em 0; }
+.cloud-rail { min-width: 0; }
+#cloud { padding: 18px; }
+#cloud h2 { font-size: 1.05em; }
+#cloud-status, #cloud-account { font-size: .87em; color: var(--muted); }
+#cloud form .row { display: grid; gap: 8px; }
+#cloud form input { width: 100%; display: block; margin-top: 3px; }
+#cloud label { margin: 0; font-size: .9em; }
+#cloud-controls .row, #cloud-conflict .row { display: grid; }
+#cloud-conflict { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 6px; font-size: .88em; }
+#cloud-logout { background: transparent; }
+.danger { color: var(--danger); }
+dialog { width: min(650px, calc(100% - 24px)); max-height: 90vh; overflow: auto; color: var(--ink); }
+dialog::backdrop { background: #101b17a0; }
+pre { white-space: pre-wrap; }
+@media (max-width: 1150px) {
+  .layout { grid-template-columns: 190px minmax(0, 1fr); gap: 16px 20px; padding: 20px; }
+  .sidebar { grid-row: span 2; top: 20px; }
+  .cloud-rail { grid-column: 2; }
+  .sync-link { display: inline-flex; align-items: center; padding: .54em .8em; color: var(--primary); font-size: .9em; font-weight: 600; }
+  #cloud form .row { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; }
+  #cloud-controls .row, #cloud-conflict .row { display: flex; }
+}
+@media (max-width: 650px) {
+  .layout { display: block; padding: 12px; }
+  .sidebar { position: static; min-height: 0; gap: 10px; padding: 12px; margin-bottom: 18px; }
+  nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .utilities { display: flex; flex-wrap: wrap; gap: 2px; padding-top: 5px; }
+  .utilities button { min-height: 36px; }
+  .metrics { gap: 6px; }
+  .metric { padding: 10px 8px; min-height: 94px; }
+  .metric small { font-size: .76em; }
+  .metric strong { font-size: 1.7em; }
+  #cloud form .row { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  header, aside, button, nav, .noprint { display: none !important; }
+  body { background: white; color: black; }
+  .layout { display: block; padding: 0; }
+  section, .panel { background: white; }
+}
+</style><div class="layout">
+<header class="sidebar">
+  <div class="brand"><img src="./icon.svg" alt="" width="33" height="33"><h1 id="brand"></h1></div>
+  <nav id="nav" aria-label="Navigazione principale"></nav>
+  <div class="utilities">
+    <a class="sync-link" href="#cloud">Sincronizzazione</a>
+    <button onclick="custom()">Personalizza</button>
+    <button onclick="backup()">Backup</button>
+    <button onclick="document.getElementById('restore').click()">Importa</button>
+    <input hidden type="file" id="restore" accept=".json" onchange="restoreFile(this)">
+  </div>
+</header>
+<main id="main"></main>
+<aside class="cloud-rail">
 <section id="cloud" class="noprint" aria-label="Sincronizzazione Firebase">
   <h2>Sincronizzazione</h2>
   <p id="cloud-status" role="status">Connessione a Firebase in preparazione. Il salvataggio locale è disponibile.</p>
@@ -26,7 +200,7 @@ header{border-radius:0 0 22px 22px}nav{width:100%}nav button{flex:1}body:not(.da
       <button id="cloud-keep-remote">Usa la copia Firebase</button>
     </div>
   </div>
-</section></aside><main id="main"></main><dialog id="dlg"></dialog><script>
+</section></aside></div><dialog id="dlg"></dialog><script>
 const KEY='appProblemSolving_v1', tools=['5 Why','Ishikawa','Pareto','5W2H','8D','PDCA','A3','5S','Matrice priorità','RCA','Piano azioni'];const fields={'5 Why':['Problema','Perché 1','Perché 2','Perché 3','Perché 4','Perché 5','Causa ipotizzata','Evidenza di verifica'],Ishikawa:['Effetto','Metodo','Macchina','Materiale','Manodopera','Misura','Ambiente','Verifica delle cause'],'5W2H':['What – cosa','Why – perché','Where – dove','When – quando','Who – chi','How – come','How much – quanto'],'8D':['D1 Team','D2 Problema','D3 Contenimento','D4 Cause','D5 Azioni permanenti','D6 Attuazione','D7 Prevenzione','D8 Chiusura'],PDCA:['Plan','Do','Check','Act'],A3:['Contesto','Situazione attuale','Obiettivo','Cause','Contromisure','Piano','Verifica'],'5S':['Separare','Ordinare','Pulire','Standardizzare','Mantenere'],'Matrice priorità':['Alternative','Criteri e pesi','Valutazioni','Decisione'],RCA:['Problema','Evidenze','Ipotesi','Verifica','Causa confermata'],'Piano azioni':['Obiettivo','Azioni','Responsabili','Scadenze','Verifica']};
 let s={cases:[],quick:[],templates:[],prefs:{name:'AppProblemSolving',accent:'#C5E8D6',dark:false,favs:['5 Why','Ishikawa','Pareto'],study:{accent:'#C5E8D6',dark:false},graphs:true},pin:null};const initialArchive=JSON.stringify(s);
 let localSource=null;
@@ -39,8 +213,29 @@ try{localSource=localStorage.getItem(KEY);let x=JSON.parse(localSource);if(x)s=x
   } catch(e) {
     alert('Salvataggio locale non riuscito. Esporta questa copia con Backup prima di ricaricare la pagina.');
   }
-}function go(p){page=p;current=null;render()}function btn(t,js){return '<button onclick="'+js+'">'+esc(t)+'</button>'}function render(){let p=page==='Academy'?s.prefs.study:s.prefs;document.body.classList.toggle('dark',p.dark);document.body.style.setProperty('--accent',p.accent);document.body.style.setProperty('--round',(p.radius??22)+'px');document.body.style.setProperty('--glass',(p.glass??50)/100);document.body.style.fontSize=(p.font??16)+'px';$('brand').textContent=s.prefs.name;$('nav').innerHTML=['Home','Fascicoli','Strumenti','Academy'].map(n=>'<button class="'+(page===n?'active':'')+'" onclick="go(\''+n+'\')">'+esc(s.prefs.labels?.[n]||n)+'</button>').join('');if(current){detail();return}if(page==='Home')home();if(page==='Fascicoli')archive();if(page==='Strumenti')toolbox();if(page==='Academy')$('main').innerHTML='<section><h2>Academy</h2><p>Area studio separata dal lavoro. Lezioni e test saranno sviluppati nella fase 3.</p><h3>Programma previsto</h3><p>Fondamenti · Definizione del problema · Cause · Statistica · Metodi strutturati · Lean e 5S · Azioni correttive · Laboratorio</p></section>'}
-function home(){let c=s.cases.find(x=>x.id===s.pin)||s.cases.find(x=>x.status!=='Chiuso'),actions=s.cases.flatMap(x=>x.actions);$('main').innerHTML='<div class="grid" '+(s.prefs.stats===false?'hidden':'')+'>'+[['Fascicoli aperti',s.cases.filter(x=>x.status!=='Chiuso').length],['Azioni da completare',actions.filter(x=>!x.done).length],['Chiusi',s.cases.filter(x=>x.status==='Chiuso').length]].map(x=>'<section><small>'+x[0]+'</small><h2>'+x[1]+'</h2></section>').join('')+'</div><section><h2>Fascicolo in evidenza</h2>'+ (c?'<h3>'+esc(c.title)+'</h3><p>'+esc(c.status)+' · '+esc(c.description)+'</p>'+progress(c)+(s.prefs.graphs?c.tools.filter(t=>t.name==='Pareto').map(pareto).join(''):'')+btn('Apri fascicolo',"openCase('"+c.id+"')"):'<p>Nessun fascicolo in corso.</p>')+'</section><div class="grid">'+btn('＋ Nuovo fascicolo','newCase()')+btn('Analisi rapida',"go(\'Strumenti\')")+btn('Academy',"go(\'Academy\')")+'</div><section '+(s.prefs.favorites===false?'hidden':'')+'><h3>Strumenti preferiti</h3><div class="row">'+s.prefs.favs.map(n=>btn(n,"quick('"+n+"')")).join('')+'</div></section><small>Salvataggio nel browser</small>'}
+}function go(p){page=p;current=null;render()}function btn(t,js){return '<button onclick="'+js+'">'+esc(t)+'</button>'}function render(){let p=page==='Academy'?s.prefs.study:s.prefs;document.body.classList.toggle('dark',p.dark);document.body.style.setProperty('--accent',p.accent);document.body.style.setProperty('--round',(p.radius??22)+'px');document.body.style.setProperty('--glass',(p.glass??50)/100);document.body.style.fontSize=(p.font??16)+'px';$('brand').textContent=s.prefs.name;$('nav').innerHTML=['Home','Fascicoli','Strumenti','Academy'].map(n=>'<button class="'+(page===n?'active':'')+'"'+(page===n?' aria-current="page"':'')+' onclick="go(\''+n+'\')">'+esc(s.prefs.labels?.[n]||n)+'</button>').join('');if(current){detail();return}if(page==='Home')home();if(page==='Fascicoli')archive();if(page==='Strumenti')toolbox();if(page==='Academy')$('main').innerHTML='<section><h2>Academy</h2><p>Area studio separata dal lavoro. Lezioni e test saranno sviluppati nella fase 3.</p><h3>Programma previsto</h3><p>Fondamenti · Definizione del problema · Cause · Statistica · Metodi strutturati · Lean e 5S · Azioni correttive · Laboratorio</p></section>'}
+function home() {
+  const featured = s.cases.find(item => item.id === s.pin) || s.cases.find(item => item.status !== 'Chiuso');
+  const metrics = [
+    ['Fascicoli aperti', s.cases.filter(item => item.status !== 'Chiuso').length],
+    ['Azioni da completare', s.cases.flatMap(item => item.actions).filter(action => !action.done).length],
+    ['Fascicoli chiusi', s.cases.filter(item => item.status === 'Chiuso').length]
+  ];
+  const cards = metrics.map(([label, count]) =>
+    '<section class="metric"><small>'+label+'</small><strong>'+count+'</strong></section>'
+  ).join('');
+  const summary = featured
+    ? '<h3>'+esc(featured.title)+'</h3><p>'+esc(featured.status)+(featured.description ? ' · '+esc(featured.description) : '')+'</p>'
+      +progress(featured)+(s.prefs.graphs ? featured.tools.filter(tool => tool.name === 'Pareto').map(pareto).join('') : '')
+      +btn('Apri fascicolo',"openCase('"+featured.id+"')")
+    : '<p class="empty">Nessun fascicolo in corso.</p>';
+  $('main').innerHTML = '<div class="page-heading"><h2>'+esc(s.prefs.labels?.Home || 'Home')+'</h2>'
+    +'<button class="primary" onclick="newCase()">＋ Nuovo fascicolo</button></div>'
+    +'<div class="grid metrics" '+(s.prefs.stats===false?'hidden':'')+'>'+cards+'</div>'
+    +'<section class="feature"><h2>Fascicolo in evidenza</h2>'+summary+'</section>'
+    +'<section class="quick-tools" '+(s.prefs.favorites===false?'hidden':'')+'><h2>Strumenti preferiti</h2><div class="row">'
+    +s.prefs.favs.map(name => btn(name,"quick('"+name+"')")).join('')+'</div></section>';
+}
 function progress(c){let n=c.actions.length,d=c.actions.filter(a=>a.done).length;return '<p>Azioni completate: '+d+' / '+n+'</p><div class="bar"><i style="width:'+(n?100*d/n:0)+'%"></i></div>'}
 function archive(){ $('main').innerHTML='<section><div class="row"><h2>Fascicoli</h2>'+btn('Nuovo','newCase()')+'</div><input id="search" placeholder="Cerca titolo, codice, processo, descrizione" oninput="listCases()"><select id="filter" onchange="listCases()"><option>Tutti</option><option>Aperto</option><option>In analisi</option><option>Chiuso</option></select><div id="results"></div></section>';listCases()}
 function listCases(){let q=$('search').value.toLowerCase(),f=$('filter').value;$('results').innerHTML=s.cases.filter(c=>(f==='Tutti'||c.status===f)&&[c.title,c.code,c.process,c.description,c.tags].join(' ').toLowerCase().includes(q)).map(c=>'<section><b>'+esc(c.title)+'</b><p>'+esc(c.code)+' · '+esc(c.status)+' · '+esc(c.date)+'</p>'+btn('Apri',"openCase('"+c.id+"')")+'</section>').join('')||'<p>Nessun risultato.</p>'}
