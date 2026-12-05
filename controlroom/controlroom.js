@@ -41,14 +41,18 @@ function checkCases(value) {
 }
 
 function overview(todo, cases, links) {
-  const projects = new Map(array(todo?.projects).map(project => [project.id,text(project.name)]));
+  const projects = new Map(array(todo?.projects).map(project => [project.id,{
+    name:text(project.name),
+    color:/^#[0-9a-f]{6}$/i.test(text(project.color))?project.color:""
+  }]));
   const tasks = array(todo?.tasks)
     .filter(task => statuses.includes(task.status) && text(task.title).trim())
     .sort((a,b) => statuses.indexOf(a.status)-statuses.indexOf(b.status))
-    .map(task => ({
-      title:task.title,
-      details:[projects.get(task.projectId),statusNames[task.status]].filter(Boolean).join(" · ")
-    }));
+    .map(task => {
+      const project = projects.get(task.projectId);
+      return {title:task.title,color:project?.color,
+        details:[project?.name,statusNames[task.status]].filter(Boolean).join(" · ")};
+    });
   const items = cases.filter(item => item.status !== "Chiuso")
     .sort((a,b) => (b.priority === "Alta")-(a.priority === "Alta") || text(b.date).localeCompare(text(a.date)))
     .map(item => ({title:text(item.title)||"Fascicolo senza titolo",
@@ -57,8 +61,9 @@ function overview(todo, cases, links) {
   const due = new Map();
   for (const alarm of array(todo?.alerts)) {
     if (isoDate(alarm.nextDate) && text(alarm.title).trim()) {
-      due.set("reminder:"+alarm.id,{title:alarm.title,date:alarm.nextDate,
-        details:["Promemoria "+sourceNames.todo,text(alarm.time)].filter(Boolean).join(" · ")});
+      const project = projects.get(alarm.projectId);
+      due.set("reminder:"+alarm.id,{title:alarm.title,date:alarm.nextDate,color:project?.color,
+        details:[project?.name,"Promemoria "+sourceNames.todo,text(alarm.time)].filter(Boolean).join(" · ")});
     }
   }
   for (const item of cases) {
@@ -103,6 +108,10 @@ function renderPanel(key, rows, dependencies, emptyText) {
   const today = todayRome();
   for (const entry of limited) {
     const row = document.createElement("li");
+    if (entry.color) {
+      row.classList.add("project-colored");
+      row.style.setProperty("--project-color",entry.color);
+    }
     const title = document.createElement("strong");
     title.textContent = entry.title;
     row.append(title);
