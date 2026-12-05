@@ -8,9 +8,15 @@
   "theme_color": "#70c4c6",
   "icons": [
     {
-      "src": "icon.svg?v=5",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "icona-lente-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icona-lente-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
