@@ -35,6 +35,12 @@ function caseWritingChecks(c) {
     messages.push('Azioni: prova a iniziare il titolo con un verbo, ad esempio «Sostituire la dima».');
   if (c.actions.some(action=>!caseText(action.owner)||!action.date))
     messages.push('Azioni: indica responsabile e scadenza per ogni azione.');
+  if (/\b(errore|colpa|svista|distrazion\w*|disattenzion\w*|dimentic\w*|operator\w*)\b/i.test(c.rootCause ?? ''))
+    messages.push('Causa radice: l’errore umano è un punto di partenza, non una causa. Chiediti perché era possibile: distrazione, dimenticanza, sbaglio di valutazione o violazione? Il pezzo permette di sbagliare? C’erano fretta, fine turno o istruzioni poco chiare? Lo stesso errore è capitato ad altri operatori?');
+  if (c.actions.some(action=>action.kind!=='Contenimento'&&/\b(formazion\w*|formar\w*|addestr\w*|sensibilizz\w*|richiam\w*|avvis\w*|riunion\w*)/i.test(caseText(action.title))))
+    messages.push('Azioni: formazione, richiami e avvisi da soli di rado eliminano la causa. Se l’errore era involontario, valuta qualcosa che lo renda impossibile o subito visibile: pezzi non confondibili, un blocco, una checklist, un segnale.');
+  if (caseText(c.rootCause) && c.actions.length && !c.actions.some(action=>(caseActionKinds.includes(action.kind)?action.kind:'Correttiva')!=='Contenimento'))
+    messages.push('Azioni: ci sono solo azioni di contenimento. Proteggono il cliente ma non eliminano la causa: aggiungi un’azione correttiva.');
   const evidence = [c.effect,c.effectiveness?.baseline,c.effectiveness?.result].map(caseText).filter(Boolean).join(' ');
   if (evidence && !/\d/.test(evidence)) messages.push('Verifica: aggiungi dati misurabili prima e dopo.');
   return messages;
