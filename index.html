@@ -140,39 +140,66 @@ body:not(.dark) dialog { background-color: #e7f2ec; }
   body:not(.dark) :is(section, .panel) { background: #fff; box-shadow: none; }
 }
 
-/* Riflessi e bordi del vetro */
-body:not(.dark) :is(header.app-header, section, .panel, dialog) {
+
+/* Vetro con rifrazione ai margini e centro trasparente */
+body:not(.dark)::before {
   background:
-    linear-gradient(180deg, #ffffffdc, #ffffff48 13px, transparent 38px),
-    linear-gradient(117deg, transparent 14%, #ffffff1a 33%, #ffffff57 48%,
-      #ffffff22 62%, transparent 76%),
-    linear-gradient(148deg,
-      rgb(255 255 255 / calc(.27 + var(--glass, .5) * .40)),
-      rgb(234 255 247 / calc(.14 + var(--glass, .5) * .29)) 60%,
-      rgb(218 241 253 / calc(.24 + var(--glass, .5) * .27)));
-  border-color: #ffffffda;
-  box-shadow:
-    inset 0 2px 2px #fffffff0,
-    inset 2px 0 2px #ffffff78,
-    inset -1px -2px 3px #ffffff9e,
-    0 2px 5px #285b4c15,
-    0 16px 30px -19px #27573f54;
-  backdrop-filter: blur(20px) saturate(150%);
+    repeating-radial-gradient(ellipse at 34% 103%,
+      transparent 0 39px, #ffffff50 42px, #ffffff17 47px,
+      transparent 53px 77px, #25786421 83px, transparent 98px 112px);
 }
+body:not(.dark) :is(header.app-header, section, .panel, dialog) {
+  --glass-reflection: linear-gradient(119deg, #ffffff76, #ffffff1f 20%,
+    transparent 42%, transparent 64%, #ffffff12 81%, #ffffff4f);
+  background: var(--glass-reflection), rgb(241 252 249 / calc(.17 + .20 * var(--glass, .5)));
+  border: 1px solid #ffffffa6;
+  box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px #ffffff93,
+    inset 1px 0 1px #ffffff69, 0 9px 23px -11px #1e544a4a;
+  backdrop-filter: blur(7px) saturate(140%);
+}
+body:not(.dark) header.app-header,
+body:not(.dark) .home-feature {
+  position: relative;
+  border-radius: max(var(--round, 22px), 23px);
+  box-shadow: inset 0 1px 1px #fff, inset 0 -2px 2px #ffffffb3,
+    inset 1px 0 2px #ffffff8a, 0 12px 30px -14px #174b435e;
+}
+body:not(.dark) header.app-header::after,
+body:not(.dark) .home-feature::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-top-color: #ffffffc9;
+  border-bottom-color: #ffffff8c;
+  border-radius: inherit;
+  pointer-events: none;
+}
+body:not(.dark) [data-glass="header"] {
+  backdrop-filter: url("#header-refraction") blur(2px) saturate(145%);
+}
+body:not(.dark) [data-glass="feature"] {
+  backdrop-filter: url("#feature-refraction") blur(2px) saturate(145%);
+}
+.glass-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 body:not(.dark) button {
-  background: linear-gradient(180deg, #fff 0%, #f6fffbdf 26%, #d2eadea6 56%, #f4fffae8);
-  box-shadow: inset 0 2px 2px #ffffffec, inset 0 -2px 2px #ffffffad,
-    0 4px 10px #28574525;
+  border-radius: 999px;
+  background: linear-gradient(115deg, #ffffffb5, #ffffff24 38%, #ffffff39 67%, #f6fffa96),
+    rgb(234 255 247 / .25);
+  border-color: #ffffffbe;
+  box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px #ffffffa3,
+    0 3px 9px #25594c2b;
 }
 body:not(.dark) button:hover {
-  background: linear-gradient(180deg, #fff 0%, #f8fffc 28%, #d6f1e4 69%, #effdf6);
+  background: linear-gradient(115deg, #fff, #ebfff3a6 44%, #effff7e8);
 }
 body:not(.dark) :is(nav button.active, #cloud-sync, .home-actions button:first-child) {
-  background: linear-gradient(180deg, #68998a 0%, #477f70 27%, #25594c 78%, #376c5d);
-  box-shadow: inset 0 1px 2px #ffffff9c, inset 0 -1px 2px #ffffff40, 0 6px 12px #244f433b;
+  background: linear-gradient(125deg, #558b7d, #285a4d 49%, #397568);
+  box-shadow: inset 0 1px 1px #ffffffac, inset 0 -1px 2px #b8f5de5c,
+    0 4px 11px #25594c47;
 }
 @media print {
-  body:not(.dark) :is(section, .panel) { background: white; box-shadow: none; }
+  body:not(.dark) :is(section, .panel) { background: white; box-shadow: none; backdrop-filter: none; }
 }
 </style>
 <header class="app-header">
@@ -485,4 +512,79 @@ async function startCloud() {
   };
 }
 startCloud().catch(() => status("Firebase non disponibile. Puoi continuare a lavorare in locale."));
-</script></html>
+</script>
+<svg class="glass-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="header-refraction" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none" result="edgeNorm"/>
+    <feDisplacementMap in="SourceGraphic" in2="edgeNorm" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="feature-refraction" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage x="0%" y="0%" width="100%" height="100%" preserveAspectRatio="none" result="edgeNorm"/>
+    <feDisplacementMap in="SourceGraphic" in2="edgeNorm" scale="26" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+<script>
+(() => {
+  if (!/\b(?:Chrome|Chromium|Edg)\//.test(navigator.userAgent) ||
+      !CSS.supports("backdrop-filter", 'url("#header-refraction")')) return;
+
+  // Encode the direction of refraction around the rounded edge in two color channels.
+  function edgeMap(element) {
+    const {width, height} = element.getBoundingClientRect();
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.ceil(width / 3));
+    canvas.height = Math.max(1, Math.ceil(height / 3));
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    const edge = context.createImageData(canvas.width, canvas.height);
+    const radius = Math.min(parseFloat(getComputedStyle(element).borderTopLeftRadius) || 24, width / 2, height / 2);
+    for (let y = 0; y < canvas.height; y++) {
+      for (let x = 0; x < canvas.width; x++) {
+        const px = (x + .5) * width / canvas.width - width / 2;
+        const py = (y + .5) * height / canvas.height - height / 2;
+        const dx = Math.abs(px) - width / 2 + radius;
+        const dy = Math.abs(py) - height / 2 + radius;
+        const distance = Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - radius;
+        const strength = Math.max(0, 1 - Math.abs(distance + 6) / 18) ** 2;
+        const nx = dx > 0 && dy > 0 ? dx / Math.hypot(dx, dy) : Number(dx >= dy);
+        const ny = dx > 0 && dy > 0 ? dy / Math.hypot(dx, dy) : Number(dy > dx);
+        const i = (y * canvas.width + x) * 4;
+        edge.data[i] = 128 - Math.sign(px) * nx * strength * 113;
+        edge.data[i + 1] = 128 - Math.sign(py) * ny * strength * 113;
+        edge.data[i + 3] = 255;
+      }
+    }
+    context.putImageData(edge, 0, 0);
+    return canvas.toDataURL();
+  }
+
+  const header = document.querySelector(".app-header");
+  const main = document.getElementById("main");
+  let feature;
+  const observer = new ResizeObserver(entries => {
+    for (const {target} of entries) {
+      const name = target === header ? "header" : "feature";
+      const map = edgeMap(target);
+      if (map) {
+        const image = document.querySelector("#" + name + "-refraction feImage");
+        const {width, height} = target.getBoundingClientRect();
+        image.setAttribute("width", width);
+        image.setAttribute("height", height);
+        image.setAttribute("href", map);
+        target.dataset.glass = name;
+      }
+    }
+  });
+  const watchFeature = () => {
+    const current = main.querySelector(".home-feature");
+    if (feature === current) return;
+    if (feature) observer.unobserve(feature);
+    if (current) observer.observe(current);
+    feature = current;
+  };
+  observer.observe(header);
+  new MutationObserver(watchFeature).observe(main, {childList: true, subtree: true});
+  watchFeature();
+})();
+</script>
+</html>
