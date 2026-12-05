@@ -1,0 +1,17 @@
+{
+  "name": "AppProblemSolving",
+  "short_name": "Problem Solving",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf8f2",
+  "theme_color": "#C5E8D6",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
