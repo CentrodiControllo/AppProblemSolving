@@ -225,6 +225,26 @@ body:not(.dark) .metric-icon { color: #236670; background: #d3f0efbd; }
 .featured-charts { display: grid; margin-top: 20px; gap: 16px; }
 .featured-chart { min-width: 0; border-top: 1px solid currentColor; padding-top: 13px; overflow-x: auto; }
 .featured-chart h3 { margin: 0 0 8px; }
+
+.featured-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 18px; flex-wrap: wrap; margin-bottom: 12px; }
+.featured-heading h2 { margin: 0; }
+.featured-progress { flex: 0 1 200px; margin-left: auto; }
+.featured-progress p { margin: 0 0 4px; font-size: .79em; }
+.featured-progress .bar { height: 7px; margin: 0; }
+.featured-charts { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; gap: 8px; }
+.featured-chart { overflow: visible; border: 1px solid #6c99945c; border-radius: 12px; padding: 8px; background: #d3efec2b; }
+.featured-chart h3 { margin: 0 0 5px; font-size: .91em; }
+.featured-chart svg { display: block; min-width: 0 !important; height: auto; max-height: 132px; }
+.featured-chart :is(table, small) { display: none; }
+.featured-chart p { margin: 4px 0 0; font-size: .76em; }
+.why-chain { display: grid; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.why-chain li { display: flex; min-width: 0; align-items: baseline; gap: 6px; border-left: 2px solid #3c9299; padding: 2px 0 2px 5px; font-size: .75em; }
+.why-chain li span:first-child { flex: 0 0 auto; font-size: .88em; font-weight: 700; }
+.why-chain li span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 700px) {
+  .featured-charts { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+  .featured-progress { margin-left: 0; }
+}
 </style>
 <header class="app-header">
   <div class="topbar">
@@ -297,25 +317,37 @@ function home() {
   ).join('');
   const summary = featured
     ? '<h3>'+esc(featured.title)+'</h3><p>'+esc(featured.status)+(featured.description ? ' · '+esc(featured.description) : '')+'</p>'
-      +progress(featured)+btn('Apri fascicolo',"openCase('"+featured.id+"')")
+      +btn('Apri fascicolo',"openCase('"+featured.id+"')")
       +(s.prefs.graphs ? featuredCharts(featured) : '')
     : '<p>Nessun fascicolo in corso.</p>';
   const showStats = s.prefs.stats !== false;
   $('main').innerHTML = '<div class="home-workspace'+(showStats?'':' no-stats')+'">'
     +(showStats?'<div class="home-metrics">'+cards+'</div>':'')
-    +'<section class="home-feature"><h2>Fascicolo in evidenza</h2>'+summary+'</section></div>'
+    +'<section class="home-feature"><div class="featured-heading"><h2>Fascicolo in evidenza</h2>'
+    +(featured?'<div class="featured-progress">'+progress(featured)+'</div>':'')
+    +'</div>'+summary+'</section></div>'
     +'<div class="grid home-actions">'+btn('＋ Nuovo fascicolo','newCase()')
     +btn('Analisi rapida',"go('Strumenti')")+btn('Academy',"go('Academy')")+'</div>'
     +'<section '+(s.prefs.favorites===false?'hidden':'')+'><h3>Strumenti preferiti</h3><div class="row">'
     +s.prefs.favs.map(name => btn(name,"quick('"+name+"')")).join('')+'</div></section>';
 }
 function featuredCharts(item) {
+  const renderers = {Pareto: pareto, Ishikawa: fish, '5 Why': whyChain};
   const charts = item.tools
-    .filter(tool => ['Pareto', 'Ishikawa'].includes(tool.name) &&
+    .filter(tool => Object.hasOwn(renderers, tool.name) &&
       Object.values(tool.data).some(value => typeof value === 'string' && value.trim()))
-    .map(tool => '<div class="featured-chart"><h3>'+esc(tool.name)+'</h3>'
-      +(tool.name === 'Pareto' ? pareto(tool) : fish(tool))+'</div>');
+    .map(tool => '<div class="featured-chart"><h3>'+esc(tool.name === '5 Why' ? '5 Perché' : tool.name)+'</h3>'
+      +renderers[tool.name](tool)+'</div>');
   return charts.length ? '<div class="featured-charts">'+charts.join('')+'</div>' : '';
+}
+function whyChain(tool) {
+  const steps = fields['5 Why'].slice(1, 6).map((label, index) => {
+    const value = tool.data[index + 1];
+    return typeof value === 'string' && value.trim()
+      ? '<li><span>'+esc(label)+'</span><span title="'+esc(value)+'">'+esc(value)+'</span></li>'
+      : '';
+  }).join('');
+  return steps ? '<ol class="why-chain">'+steps+'</ol>' : '<p>La sequenza delle cause è ancora da compilare.</p>';
 }
 function progress(c){let n=c.actions.length,d=c.actions.filter(a=>a.done).length;return '<p>Azioni completate: '+d+' / '+n+'</p><div class="bar"><i style="width:'+(n?100*d/n:0)+'%"></i></div>'}
 function archive(){ $('main').innerHTML='<section><div class="row"><h2>Fascicoli</h2>'+btn('Nuovo','newCase()')+'</div><input id="search" placeholder="Cerca titolo, codice, processo, descrizione" oninput="listCases()"><select id="filter" onchange="listCases()"><option>Tutti</option><option>Aperto</option><option>In analisi</option><option>Chiuso</option></select><div id="results"></div></section>';listCases()}
