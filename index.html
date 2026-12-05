@@ -346,6 +346,160 @@ const uiIcons = {
 function uiIcon(name) {
   return '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+uiIcons[name]+'</svg>';
 }
+
+let todoLinks = new Map();
+const todoPending = new Set();
+
+function todoActionKey(caseId, actionId) {
+  return 'ps_action_'+caseId+'_'+actionId;
+}
+
+function todoActionControls(item, action) {
+  const key = todoActionKey(item.id, action.id);
+  return '<div class="row noprint" data-todo-link="'+esc(key)+'">'
+    +'<small data-todo-message></small>'
+    +btn('Invia a ToDoApp',"publishAction('"+item.id+"','"+action.id+"')")
+    +'</div>';
+}
+
+function refreshTodoLinks() {
+  let changed = false;
+  for (const item of s.cases) {
+    for (const action of item.actions) {
+      const remote = todoLinks.get(todoActionKey(item.id, action.id));
+      if (remote?.archived && action.todoLinked) {
+        changed = true;
+        delete action.todoLinked;
+      }
+      if (!remote || remote.archived) continue;
+      const done = remote.status === 'done';
+      if (done !== action.done || action.todoLinked !== true) {
+        changed = true;
+        action.done = done;
+        action.todoLinked = true;
+      }
+    }
+  }
+  if (changed) save();
+
+  document.querySelectorAll('[data-todo-link]').forEach(row => {
+    const key = row.dataset.todoLink;
+    const remote = todoLinks.get(key);
+    const action = getC()?.actions.find(item => todoActionKey(current, item.id) === key);
+    const connected = Boolean(window.todoActionCloud);
+    const button = row.querySelector('button');
+    const names = {todo:'Da fare', doing:'In corso', test:'In test', done:'Fatto'};
+    button.disabled = !connected || todoPending.has(key);
+    button.textContent = remote && !remote.archived ? 'Aggiorna ToDoApp' : 'Invia a ToDoApp';
+    row.querySelector('[data-todo-message]').textContent = remote
+      ? remote.archived ? 'Scheda rimossa da ToDoApp' : 'ToDoApp · '+(names[remote.status] || 'Da fare')
+      : action?.todoLinked ? 'Stato ToDoApp da verificare' : connected ? '' : 'Accedi a Firebase per collegare l’azione';
+    const checkbox = row.parentElement.querySelector('input[type="checkbox"]');
+    if (action) checkbox.checked = Boolean(action.done);
+    checkbox.disabled = todoPending.has(key) || Boolean(action?.todoLinked && !connected);
+  });
+
+  const box = $('corrective-progress');
+  if (box && getC()) box.innerHTML = progress(getC());
+}
+
+async function publishAction(caseId, actionId) {
+  const item = s.cases.find(entry => entry.id === caseId);
+  const action = item?.actions.find(entry => entry.id === actionId);
+  if (!action || !window.todoActionCloud) return;
+  if (!action.title.trim()) return alert('Inserisci il titolo dell’azione.');
+  const key = todoActionKey(caseId, actionId);
+  const remote = todoLinks.get(key);
+  if ((!remote || remote.archived) && !confirm('Inviare titolo, responsabile, scadenza e nome del fascicolo a ToDoApp?')) return;
+  await changeTodoLink(key, async () => {
+    todoLinks.set(key, await window.todoActionCloud.publish(key, item, action));
+  });
+}
+
+async function changeTodoLink(key, perform) {
+  if (todoPending.has(key)) return;
+  todoPending.add(key);
+  refreshTodoLinks();
+  try {
+    await perform();
+  } catch (error) {
+    alert(error.message || 'Aggiornamento ToDoApp non riuscito.');
+  } finally {
+    todoPending.delete(key);
+    refreshTodoLinks();
+  }
+}
+
+async function archiveTodoActions(item, actions) {
+  const keys = actions.map(action => todoActionKey(item.id, action.id));
+  const linked = actions.some((action, index) => {
+    const remote = todoLinks.get(keys[index]);
+    return remote ? !remote.archived : action.todoLinked;
+  });
+  if (!window.todoActionCloud) {
+    if (linked) throw Error('Accedi a Firebase per rimuovere anche la scheda collegata.');
+    return;
+  }
+  const archived = await window.todoActionCloud.archive(keys);
+  for (const key of archived) {
+    const link = todoLinks.get(key);
+    if (link) todoLinks.set(key, {...link, archived:true});
+  }
+}
+
+async function removeCaseWithTodo() {
+  const item = getC();
+  if (!item || !confirm('Eliminare il fascicolo? Le sue eventuali schede collegate saranno rimosse anche da ToDoApp.')) return;
+  try {
+    await archiveTodoActions(item, item.actions);
+    if (s.pin === item.id) s.pin = null;
+    s.cases = s.cases.filter(entry => entry.id !== item.id);
+    save();
+    if (current === item.id) go('Fascicoli');
+  } catch (error) { alert(error.message); }
+}
+
+async function removeCorrectiveAction(actionId) {
+  const item = getC();
+  const action = item?.actions.find(entry => entry.id === actionId);
+  if (!action || !confirm('Rimuovere l’azione? La sua eventuale scheda collegata sarà rimossa anche da ToDoApp.')) return;
+  try {
+    await archiveTodoActions(item, [action]);
+    item.actions = item.actions.filter(entry => entry.id !== actionId);
+    save();
+    if (current === item.id) detail();
+  } catch (error) { alert(error.message); }
+}
+
+async function setCorrectiveActionDone(item, action, done) {
+  const key = todoActionKey(item.id, action.id);
+  if (!window.todoActionCloud) {
+    if (action.todoLinked) {
+      refreshTodoLinks();
+      return alert('Accedi a Firebase per aggiornare un’azione collegata.');
+    }
+    action.done = done;
+    save();
+    refreshTodoLinks();
+    return;
+  }
+  if (!action.todoLinked && !todoLinks.has(key)) {
+    action.done = done;
+    save();
+    refreshTodoLinks();
+    return;
+  }
+  await changeTodoLink(key, async () => {
+    const remote = await window.todoActionCloud.setDone(key, done);
+    if (remote) todoLinks.set(key, remote);
+    else {
+      action.done = done;
+      delete action.todoLinked;
+      save();
+    }
+  });
+}
+
 function home() {
   const featured = s.cases.find(item => item.id === s.pin) || s.cases.find(item => item.status !== 'Chiuso');
   const metrics = [
@@ -395,8 +549,14 @@ function archive(){ $('main').innerHTML='<section><div class="row"><h2>Fascicoli
 function listCases(){let q=$('search').value.toLowerCase(),f=$('filter').value;$('results').innerHTML=s.cases.filter(c=>(f==='Tutti'||c.status===f)&&[c.title,c.code,c.process,c.description,c.tags].join(' ').toLowerCase().includes(q)).map(c=>'<section><b>'+esc(c.title)+'</b><p>'+esc(c.code)+' · '+esc(c.status)+' · '+esc(c.date)+'</p>'+btn('Apri',"openCase('"+c.id+"')")+'</section>').join('')||'<p>Nessun risultato.</p>'}
 function modal(html){$('dlg').innerHTML=html;$('dlg').showModal()}function closeD(){$('dlg').close()}function newCase(){modal('<h2>Nuovo fascicolo</h2><form onsubmit="makeCase(event)"><label>Titolo</label><input name="title" required><label>Tipologia</label><select name="type">'+['Non conformità','Reclamo','Miglioramento','Prevenzione','Generico'].map(x=>'<option>'+x+'</option>').join('')+'</select><label>Modello</label><select name="template"><option value="">Vuoto</option>'+s.templates.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('')+'</select><p><button>Crea</button> <button type="button" onclick="closeD()">Annulla</button></p></form>')}
 function makeCase(e){e.preventDefault();let f=new FormData(e.target),t=s.templates.find(x=>x.id===f.get('template')),c={id:id(),title:f.get('title'),type:f.get('type'),date:today(),code:'',process:'',description:'',tags:'',priority:'Media',status:'Aperto',notes:'',effect:'',tools:(t?.tools||[]).map(name=>({id:id(),name,data:{}})),actions:[]};s.cases.unshift(c);save();closeD();openCase(c.id)}
-function openCase(i){current=i;page='Fascicoli';render()}function getC(){return s.cases.find(c=>c.id===current)}function change(k,v){getC()[k]=v;save()}function detail(){let c=getC();if(!c){go('Fascicoli');return}$('main').innerHTML='<section class="noprint">'+btn('← Archivio',"go(\'Fascicoli\')")+' '+btn('In evidenza','pin()')+' '+btn('Salva modello','template()')+' '+btn('Duplica','duplicate()')+' '+btn('Stampa / PDF','window.print()')+' '+btn('Report RTF (Word)','exportReport()')+' '+btn('Esporta azioni CSV','exportActions()')+'</section><section><h2>'+esc(c.title)+'</h2>'+['title','code','process','date','tags'].map((k,i)=>'<label>'+['Titolo','Codice prodotto','Processo','Data','Etichette'][i]+'</label><input value="'+esc(c[k])+'" onchange="change(\''+k+'\',this.value)">').join('')+'<label>Stato</label><select onchange="change(\'status\',this.value)">'+['Aperto','In analisi','Chiuso'].map(x=>'<option '+(c.status===x?'selected':'')+'>'+x+'</option>').join('')+'</select><label>Priorità</label><select onchange="change(\'priority\',this.value)">'+['Bassa','Media','Alta'].map(x=>'<option '+(c.priority===x?'selected':'')+'>'+x+'</option>').join('')+'</select>'+['description','notes','effect'].map((k,i)=>'<label>'+['Descrizione','Note ed evidenze','Verifica efficacia'][i]+'</label><textarea onchange="change(\''+k+'\',this.value)">'+esc(c[k])+'</textarea>').join('')+'</section><section><h2>Strumenti</h2>'+c.tools.map(t=>'<div class="panel"><h3>'+esc(t.name)+'</h3>'+toolForm(t,false)+'</div>').join('')+'<select id="addTool">'+tools.map(n=>'<option>'+n+'</option>').join('')+'</select> '+btn('Aggiungi','addTool()')+'</section><section><h2>Azioni correttive</h2>'+progress(c)+c.actions.map(a=>'<div class="panel"><input type="checkbox" '+(a.done?'checked':'')+' onchange="actionChange(\''+a.id+'\',\'done\',this.checked)"> <input value="'+esc(a.title)+'" onchange="actionChange(\''+a.id+'\',\'title\',this.value)"><label>Responsabile</label><input value="'+esc(a.owner)+'" onchange="actionChange(\''+a.id+'\',\'owner\',this.value)"><label>Scadenza</label><input type="date" value="'+esc(a.date)+'" onchange="actionChange(\''+a.id+'\',\'date\',this.value)">'+btn('Rimuovi azione',"removeAction('"+a.id+"')")+'</div>').join('')+btn('Nuova azione','addAction()')+'</section><section><p>Quality Assistant: non ancora collegato.</p><button class="danger" onclick="deleteCase()">Elimina fascicolo</button></section>'}
-function pin(){s.pin=current;save();alert('Fascicolo in evidenza')}function template(){let n=prompt('Nome modello');if(n){s.templates.push({id:id(),name:n,tools:getC().tools.map(t=>t.name)});save()}}function duplicate(){let c=structuredClone(getC());c.id=id();c.tools.forEach(t=>t.id=id());c.actions.forEach(a=>a.id=id());c.title+=' (copia)';c.status='Aperto';c.date=today();s.cases.unshift(c);save();openCase(c.id)}function deleteCase(){if(confirm('Eliminare definitivamente il fascicolo?')){if(s.pin===current)s.pin=null;s.cases=s.cases.filter(c=>c.id!==current);save();go('Fascicoli')}}function removeTool(i){if(confirm('Rimuovere lo strumento e i dati inseriti?')){getC().tools=getC().tools.filter(t=>t.id!==i);save();detail()}}function addTool(){getC().tools.push({id:id(),name:$('addTool').value,data:{}});save();detail()}function removeAction(i){if(confirm('Rimuovere questa azione?')){getC().actions=getC().actions.filter(a=>a.id!==i);save();detail()}}function addAction(){getC().actions.push({id:id(),title:'Nuova azione',owner:'',date:'',done:false});save();detail()}function actionChange(i,k,v){getC().actions.find(a=>a.id===i)[k]=v;save();if(k==='done')detail()}
+function openCase(i){current=i;page='Fascicoli';render()}function getC(){return s.cases.find(c=>c.id===current)}function change(k,v){getC()[k]=v;save()}function detail(){let c=getC();if(!c){go('Fascicoli');return}$('main').innerHTML='<section class="noprint">'+btn('← Archivio',"go(\'Fascicoli\')")+' '+btn('In evidenza','pin()')+' '+btn('Salva modello','template()')+' '+btn('Duplica','duplicate()')+' '+btn('Stampa / PDF','window.print()')+' '+btn('Report RTF (Word)','exportReport()')+' '+btn('Esporta azioni CSV','exportActions()')+'</section><section><h2>'+esc(c.title)+'</h2>'+['title','code','process','date','tags'].map((k,i)=>'<label>'+['Titolo','Codice prodotto','Processo','Data','Etichette'][i]+'</label><input value="'+esc(c[k])+'" onchange="change(\''+k+'\',this.value)">').join('')+'<label>Stato</label><select onchange="change(\'status\',this.value)">'+['Aperto','In analisi','Chiuso'].map(x=>'<option '+(c.status===x?'selected':'')+'>'+x+'</option>').join('')+'</select><label>Priorità</label><select onchange="change(\'priority\',this.value)">'+['Bassa','Media','Alta'].map(x=>'<option '+(c.priority===x?'selected':'')+'>'+x+'</option>').join('')+'</select>'+['description','notes','effect'].map((k,i)=>'<label>'+['Descrizione','Note ed evidenze','Verifica efficacia'][i]+'</label><textarea onchange="change(\''+k+'\',this.value)">'+esc(c[k])+'</textarea>').join('')+'</section><section><h2>Strumenti</h2>'+c.tools.map(t=>'<div class="panel"><h3>'+esc(t.name)+'</h3>'+toolForm(t,false)+'</div>').join('')+'<select id="addTool">'+tools.map(n=>'<option>'+n+'</option>').join('')+'</select> '+btn('Aggiungi','addTool()')+'</section><section><h2>Azioni correttive</h2><div id="corrective-progress">'+progress(c)+'</div>'+c.actions.map(a=>'<div class="panel"><input type="checkbox" '+(a.done?'checked':'')+' onchange="actionChange(\''+a.id+'\',\'done\',this.checked)"> <input value="'+esc(a.title)+'" onchange="actionChange(\''+a.id+'\',\'title\',this.value)"><label>Responsabile</label><input value="'+esc(a.owner)+'" onchange="actionChange(\''+a.id+'\',\'owner\',this.value)"><label>Scadenza</label><input type="date" value="'+esc(a.date)+'" onchange="actionChange(\''+a.id+'\',\'date\',this.value)">'+todoActionControls(c,a)+btn('Rimuovi azione',"removeAction('"+a.id+"')")+'</div>').join('')+btn('Nuova azione','addAction()')+'</section><section><p>Quality Assistant: non ancora collegato.</p><button class="danger" onclick="deleteCase()">Elimina fascicolo</button></section>';refreshTodoLinks()}
+function pin(){s.pin=current;save();alert('Fascicolo in evidenza')}function template(){let n=prompt('Nome modello');if(n){s.templates.push({id:id(),name:n,tools:getC().tools.map(t=>t.name)});save()}}function duplicate(){let c=structuredClone(getC());c.id=id();c.tools.forEach(t=>t.id=id());c.actions.forEach(a=>{a.id=id();delete a.todoLinked});c.title+=' (copia)';c.status='Aperto';c.date=today();s.cases.unshift(c);save();openCase(c.id)}function deleteCase(){return removeCaseWithTodo()}function removeTool(i){if(confirm('Rimuovere lo strumento e i dati inseriti?')){getC().tools=getC().tools.filter(t=>t.id!==i);save();detail()}}function addTool(){getC().tools.push({id:id(),name:$('addTool').value,data:{}});save();detail()}function removeAction(i){return removeCorrectiveAction(i)}function addAction(){getC().actions.push({id:id(),title:'Nuova azione',owner:'',date:'',done:false});save();detail()}function actionChange(i,k,v){
+  const item=getC(), action=item?.actions.find(entry=>entry.id===i);
+  if(!action)return;
+  if(k==='done')return setCorrectiveActionDone(item,action,v);
+  action[k]=v;
+  save();
+}
 function toolbox(){$('main').innerHTML='<section><h2>Strumenti</h2><div class="grid">'+tools.map(n=>'<div class="panel"><h3>'+n+'</h3>'+btn('Apri',"quick('"+n+"')")+' '+btn(s.prefs.favs.includes(n)?'★':'☆',"fav('"+n+"')")+'</div>').join('')+'</div></section><section><h3>Analisi rapide salvate</h3>'+s.quick.map(t=>btn(t.name,"editQuick('"+t.id+"')")).join(' ')+'</section>'}function fav(n){s.prefs.favs=s.prefs.favs.includes(n)?s.prefs.favs.filter(x=>x!==n):[...s.prefs.favs,n];save();render()}function quick(n){let t={id:id(),name:n,data:{}};s.quick.push(t);save();editQuick(t.id)}function removeQuick(i){if(confirm('Eliminare questa analisi rapida?')){s.quick=s.quick.filter(t=>t.id!==i);save();closeD();render()}}function editQuick(i){let t=s.quick.find(t=>t.id===i);modal('<h2>'+esc(t.name)+'</h2>'+toolForm(t,true)+'<p>'+btn('Chiudi','closeD();render()')+' '+btn('Elimina analisi',"removeQuick('"+i+"')")+'</p>')}
 function toolForm(t,q){let fs=t.name==='Pareto'?['Categorie e quantità (una per riga: categoria;numero)']:fields[t.name]||[];return fs.map((f,i)=>'<label>'+esc(f)+'</label><textarea onchange="toolChange(\''+t.id+'\','+q+','+i+',this.value)">'+esc(t.data[i])+'</textarea>').join('')+(['Pareto','Ishikawa'].includes(t.name)?'<div id="chart-'+t.id+'">'+(t.name==='Pareto'?pareto(t):fish(t))+'</div>':'')}function toolChange(i,q,k,v){let t=(q?s.quick:getC().tools).find(t=>t.id===i);t.data[k]=v;save();if(['Pareto','Ishikawa'].includes(t.name))$('chart-'+i).innerHTML=t.name==='Pareto'?pareto(t):fish(t)}
 function pareto(t){let a=(t.data[0]||'').split('\n').map(l=>{let [n,v]=l.split(';');return {n:(n||'').trim(),v:Number(v)}}).filter(x=>x.n&&Number.isFinite(x.v)&&x.v>0).sort((a,b)=>b.v-a.v),sum=a.reduce((n,x)=>n+x.v,0),cum=0;if(!a.length)return '<p>Inserisci dati numerici per visualizzare il Pareto.</p>';let w=Math.max(520,a.length*85+100),h=300,step=(w-100)/a.length,pts=[],bars=a.map((x,i)=>{let cx=55+step*(i+.5),bh=190*x.v/a[0].v;cum+=x.v;pts.push(cx+','+(225-190*cum/sum));return '<rect x="'+(cx-step*.3)+'" y="'+(225-bh)+'" width="'+step*.6+'" height="'+bh+'" rx="4" fill="#70b69a"/><text x="'+cx+'" y="'+(218-bh)+'" text-anchor="middle" font-size="12">'+x.v+'</text><text x="'+cx+'" y="246" text-anchor="middle" font-size="11">'+esc(x.n.slice(0,12))+'</text>'}).join('');return '<div style="overflow:auto"><svg role="img" aria-label="Grafico Pareto con frequenze e percentuale cumulata" viewBox="0 0 '+w+' '+h+'" style="min-width:'+w+'px;width:100%;color:inherit" fill="currentColor"><path d="M55 35V225H'+(w-45)+'" stroke="currentColor" fill="none"/><path d="M55 73H'+(w-45)+'" stroke="#a87544" stroke-dasharray="5 5"/><text x="'+(w-43)+'" y="77" font-size="11">80%</text><text x="'+(w-43)+'" y="39" font-size="11">100%</text>'+bars+'<polyline points="'+pts.join(' ')+'" fill="none" stroke="#8259a8" stroke-width="3"/>'+pts.map(p=>{let [x,y]=p.split(',');return '<circle cx="'+x+'" cy="'+y+'" r="4" fill="#8259a8"/>'}).join('')+'<text x="55" y="280" font-size="12">Barre: quantità · Linea: percentuale cumulata</text></svg></div><p>Totale: '+sum+'</p><table style="width:100%;text-align:left"><thead><tr><th>Categoria</th><th>Quantità</th><th>%</th><th>Cumulata</th></tr></thead><tbody>'+a.map((x,i)=>'<tr><td>'+esc(x.n)+'</td><td>'+x.v+'</td><td>'+(100*x.v/sum).toFixed(1)+'%</td><td>'+(100*a.slice(0,i+1).reduce((n,y)=>n+y.v,0)/sum).toFixed(1)+'%</td></tr>').join('')+'</tbody></table>'}
@@ -407,7 +567,7 @@ function resetPrefs(){if(confirm('Ripristinare le preferenze grafiche? I fascico
 function downloadText(name,content,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function exportReport(){let c=getC();let lines=[c.title,'Tipologia: '+c.type,'Data: '+c.date,'Codice: '+c.code,'Processo: '+c.process,'Stato: '+c.status,'Priorità: '+c.priority,'Descrizione: '+c.description,'Evidenze: '+c.notes,...c.tools.flatMap(t=>[t.name,...Object.entries(t.data).map(([k,v])=>((fields[t.name]||[])[k]||'Dati')+': '+v)]),'Azioni correttive',...c.actions.map(a=>a.title+' | '+a.owner+' | '+a.date+' | '+(a.done?'Completata':'Aperta')),'Verifica efficacia: '+c.effect];let rtf=lines.map(l=>String(l).split('').map(ch=>{let n=ch.charCodeAt(0);return n>127?'\\u'+(n>32767?n-65536:n)+'?':/[{}\\]/.test(ch)?'\\'+ch:ch==='\n'?'\\line ':ch}).join('')).join('\\par\n');downloadText('Fascicolo-'+c.id+'.rtf','{\\rtf1\\ansi\\uc1 '+rtf+'}','application/rtf')}
 function exportActions(){let c=getC(),cell=v=>{let x=String(v??'');if(/^[=+@\-\t\r]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};downloadText('Azioni-'+c.id+'.csv','\uFEFF'+[['Azione','Responsabile','Scadenza','Stato'],...c.actions.map(a=>[a.title,a.owner,a.date,a.done?'Completata':'Aperta'])].map(r=>r.map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8')}
-function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));a.download='AppProblemSolving-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function normalizeBackup(x){if(!x||!Array.isArray(x.cases)||!Array.isArray(x.quick)||!Array.isArray(x.templates))throw Error('Struttura non valida');const str=v=>typeof v==='string'?v:'';const tool=t=>{if(!t||!tools.includes(t.name)||!t.data||typeof t.data!=='object')throw Error('Strumento non valido');return {id:id(),name:t.name,data:Object.fromEntries(Object.entries(t.data).filter(([k,v])=>/^\d+$/.test(k)&&typeof v==='string'))}};let pin=null;let cases=x.cases.map(c=>{if(!c||!Array.isArray(c.tools)||!Array.isArray(c.actions))throw Error('Fascicolo non valido');let n={id:id(),tools:c.tools.map(tool),actions:c.actions.map(a=>({id:id(),title:str(a.title),owner:str(a.owner),date:str(a.date),done:a.done===true}))};for(let k of ['title','type','date','code','process','description','tags','priority','status','notes','effect'])n[k]=str(c[k]);if(c.id===x.pin)pin=n.id;return n});let p=x.prefs||{},safePrefs=p=>({accent:/^#[0-9a-f]{6}$/i.test(p?.accent)?p.accent:'#C5E8D6',dark:p?.dark===true,glass:Math.min(95,Math.max(20,Number(p?.glass)||50)),radius:Math.min(32,Math.max(6,Number(p?.radius)||22)),font:[14,16,18,20].includes(p?.font)?p.font:16});return {cases,quick:x.quick.map(tool),templates:x.templates.map(t=>({id:id(),name:str(t.name),tools:Array.isArray(t.tools)?t.tools.filter(n=>tools.includes(n)):[]})),pin,prefs:{...safePrefs(p),name:str(p.name)||'AppProblemSolving',study:safePrefs(p.study),favs:Array.isArray(p.favs)?p.favs.filter(n=>tools.includes(n)):[],graphs:p.graphs!==false,stats:p.stats!==false,favorites:p.favorites!==false,labels:Object.fromEntries(['Home','Fascicoli','Strumenti','Academy'].map(n=>[n,str(p.labels?.[n])||n]))}}}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));a.download='AppProblemSolving-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function normalizeBackup(x){if(!x||!Array.isArray(x.cases)||!Array.isArray(x.quick)||!Array.isArray(x.templates))throw Error('Struttura non valida');const str=v=>typeof v==='string'?v:'';const restoredIds=new Set();const stableId=value=>{let key=typeof value==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)&&!restoredIds.has(value)?value:id();restoredIds.add(key);return key};const tool=t=>{if(!t||!tools.includes(t.name)||!t.data||typeof t.data!=='object')throw Error('Strumento non valido');return {id:id(),name:t.name,data:Object.fromEntries(Object.entries(t.data).filter(([k,v])=>/^\d+$/.test(k)&&typeof v==='string'))}};let pin=null;let cases=x.cases.map(c=>{if(!c||!Array.isArray(c.tools)||!Array.isArray(c.actions))throw Error('Fascicolo non valido');let caseId=stableId(c.id);let n={id:caseId,tools:c.tools.map(tool),actions:c.actions.map(a=>{let actionId=stableId(a.id);return {id:actionId,title:str(a.title),owner:str(a.owner),date:str(a.date),done:a.done===true,...(a.todoLinked===true&&caseId===c.id&&actionId===a.id?{todoLinked:true}:{})}})};for(let k of ['title','type','date','code','process','description','tags','priority','status','notes','effect'])n[k]=str(c[k]);if(c.id===x.pin)pin=n.id;return n});let p=x.prefs||{},safePrefs=p=>({accent:/^#[0-9a-f]{6}$/i.test(p?.accent)?p.accent:'#C5E8D6',dark:p?.dark===true,glass:Math.min(95,Math.max(20,Number(p?.glass)||50)),radius:Math.min(32,Math.max(6,Number(p?.radius)||22)),font:[14,16,18,20].includes(p?.font)?p.font:16});return {cases,quick:x.quick.map(tool),templates:x.templates.map(t=>({id:id(),name:str(t.name),tools:Array.isArray(t.tools)?t.tools.filter(n=>tools.includes(n)):[]})),pin,prefs:{...safePrefs(p),name:str(p.name)||'AppProblemSolving',study:safePrefs(p.study),favs:Array.isArray(p.favs)?p.favs.filter(n=>tools.includes(n)):[],graphs:p.graphs!==false,stats:p.stats!==false,favorites:p.favorites!==false,labels:Object.fromEntries(['Home','Fascicoli','Strumenti','Academy'].map(n=>[n,str(p.labels?.[n])||n]))}}}
 async function restoreFile(el){try{if(!el.files[0])return;if(el.files[0].size>10000000)throw Error('File troppo grande');let x=normalizeBackup(JSON.parse(await el.files[0].text()));if(confirm('Sostituire tutti i dati locali? Esporta prima un backup.')){s=x;save();go('Home')}}catch(e){alert('Backup non valido o troppo grande')}finally{el.value=''}}render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);</script>
 <script type="module">
@@ -551,6 +711,7 @@ async function startCloud() {
         localStorage.setItem(KEY, remote.payload);
         localSource = remote.payload;
         s = remote.archive;
+        refreshTodoLinks();
         go("Home");
       }
       const revision = kind === "upload" ? nextRevision : remote?.revision;
@@ -573,6 +734,84 @@ async function startCloud() {
     }
   }
 
+
+  const todoKind = 'ps_corrective_action_v1';
+  const todoCollection = dbSdk.collection(db, 'control_room');
+  let unsubscribeTodo;
+  let todoReadError = false;
+  function startTodoLinks(authorized) {
+    unsubscribeTodo?.();
+    unsubscribeTodo = undefined;
+    window.todoActionCloud = undefined;
+    todoLinks = new Map();
+    todoReadError = false;
+    refreshTodoLinks();
+    if (!authorized) return;
+    const links = dbSdk.query(todoCollection, dbSdk.where('kind', '==', todoKind));
+    unsubscribeTodo = dbSdk.onSnapshot(links, {includeMetadataChanges:true}, snap => {
+      if (snap.metadata.fromCache) return;
+      todoLinks = new Map(snap.docs.map(doc => [doc.id, doc.data()]));
+      window.todoActionCloud = todoCloud;
+      todoReadError = false;
+      refreshTodoLinks();
+    }, () => {
+      window.todoActionCloud = undefined;
+      todoReadError = true;
+      refreshTodoLinks();
+      document.querySelectorAll('[data-todo-message]').forEach(node => {
+        node.textContent = 'Collegamento ToDoApp non disponibile. Riprova dopo aver verificato la connessione.';
+      });
+    });
+  }
+
+  function runTodoTransaction(update) {
+    if (auth.currentUser?.uid !== owner || todoReadError) throw Error('Collegamento ToDoApp non disponibile.');
+    return dbSdk.runTransaction(db, update);
+  }
+
+  function todoDocument(key) { return dbSdk.doc(todoCollection, key); }
+
+  const todoCloud = {
+    publish(key, item, action) {
+      const info = {title:action.title.trim(), owner:action.owner, date:action.date, caseTitle:item.title};
+      const initialStatus = action.done ? 'done' : 'todo';
+      return runTodoTransaction(async transaction => {
+        const ref = todoDocument(key);
+        const snapshot = await transaction.get(ref);
+        const previous = snapshot.exists() ? snapshot.data() : null;
+        if (previous && previous.kind !== todoKind) throw Error('Identificativo ToDoApp già utilizzato.');
+        const value = {...previous,...info,kind:todoKind,archived:false,status:previous && !previous.archived ? previous.status : initialStatus};
+        transaction.set(ref,value);
+        return value;
+      });
+    },
+    setDone(key, done) {
+      return runTodoTransaction(async transaction => {
+        const ref = todoDocument(key);
+        const snapshot = await transaction.get(ref);
+        const old = snapshot.exists() ? snapshot.data() : null;
+        if (!old || old.kind !== todoKind || old.archived) return null;
+        const status = done ? 'done' : old.status === 'done' ? 'todo' : old.status;
+        if (status !== old.status) transaction.update(ref,{status});
+        return {...old,status};
+      });
+    },
+    archive(keys) {
+      return runTodoTransaction(async transaction => {
+        const refs = keys.map(todoDocument);
+        const docs = await Promise.all(refs.map(ref => transaction.get(ref)));
+        const archived = [];
+        docs.forEach((snapshot, index) => {
+          const value = snapshot.exists() ? snapshot.data() : null;
+          if (!value || value.kind !== todoKind || value.archived) return;
+          transaction.update(refs[index],{archived:true});
+          archived.push(keys[index]);
+        });
+        return archived;
+      });
+    }
+  };
+
   $("cloud-login").addEventListener("submit", async event => {
     event.preventDefault();
     if (busy) return;
@@ -593,6 +832,7 @@ async function startCloud() {
     session++;
     showConflict(null);
     const authorized = user?.uid === owner;
+    startTodoLinks(authorized);
     $("cloud-login").hidden = Boolean(user);
     $("cloud-controls").hidden = !user;
     $("cloud-sync").hidden = !authorized;
