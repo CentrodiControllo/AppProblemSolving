@@ -218,7 +218,7 @@ async function startControlRoom() {
 
 
 const appearanceKey = "controlroom_appearance_v1";
-const appearanceDefaults = {name:"ControlRoom",todo:"ToDo",cases:"Problem Solving",accent:"#a7d9bd",transparency:50,theme:"system"};
+const appearanceDefaults = {name:"ControlRoom",todo:"ToDo",cases:"Problem Solving",accent:"#91dfac",transparency:50,theme:"system"};
 
 function normalizeAppearance(value) {
   const clean = Object.fromEntries(["name","todo","cases"].map(key => {

@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#d6eedf">
+  <meta name="theme-color" content="#91dfac">
   <title>ControlRoom</title>
-  <link rel="stylesheet" href="./controlroom.css?v=4">
+  <link rel="stylesheet" href="./controlroom.css?v=5">
   <link rel="icon" href="./favicon-vetro-32.png" type="image/png" sizes="32x32">
 </head>
 <body>
@@ -112,7 +112,7 @@
         clearTimeout(timer);
         showFailure("Firebase non è raggiungibile. Controlla la connessione e premi Riprova.");
       });
-      import("./controlroom.js?v=3").catch(() => {
+      import("./controlroom.js?v=4").catch(() => {
         clearTimeout(timer);
         showFailure("ControlRoom non si è caricata correttamente. Premi Riprova.");
       });
