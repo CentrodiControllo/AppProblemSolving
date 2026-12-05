@@ -152,8 +152,11 @@ async function startControlRoom() {
   const auth = authSdk.getAuth(app);
   const db = dbSdk.getFirestore(app);
   const login = $("login");
+  login.hidden = false;
+  $("account-status").textContent = "Verifica dell’accesso Firebase…";
 
   authSdk.onAuthStateChanged(auth, user => {
+    window.dispatchEvent(new Event("controlroom-ready"));
     const generation = ++loginGeneration;
     stopReading();
     const allowed = user?.uid === allowedUser;
@@ -188,7 +191,9 @@ async function startControlRoom() {
     stopReading();
     $("dashboard").hidden = true;
     renderDashboard();
-    $("account-status").textContent = "Sessione Firebase non disponibile. Ricarica la pagina per riprovare.";
+    $("retry-connection").hidden = false;
+    $("account-status").textContent = "Sessione Firebase non disponibile. Premi Riprova.";
+    window.dispatchEvent(new Event("controlroom-unavailable"));
   });
 
   login.addEventListener("submit",async event => {
@@ -212,5 +217,5 @@ async function startControlRoom() {
 }
 
 startControlRoom().catch(() => {
-  $("account-status").textContent = "Firebase non è raggiungibile. Ricarica la pagina per riprovare.";
+  window.dispatchEvent(new Event("controlroom-unavailable"));
 });

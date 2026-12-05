@@ -28,6 +28,7 @@
         <button class="primary">Accedi</button>
       </form>
       <button id="logout" type="button" hidden>Esci</button>
+      <button id="retry-connection" type="button" hidden>Riprova</button>
     </section>
 
     <div id="dashboard" class="dashboard" hidden>
@@ -50,6 +51,45 @@
       </section>
     </div>
   </main>
-  <script type="module" src="./controlroom.js"></script>
+
+  <script>
+    (() => {
+      const status = document.getElementById("account-status");
+      const retry = document.getElementById("retry-connection");
+      if (location.protocol === "file:") {
+        status.textContent = "Per accedere a Firebase, ";
+        const link = document.createElement("a");
+        link.href = "https://centrodicontrollo.github.io/AppProblemSolving/controlroom/";
+        link.textContent = "apri ControlRoom online";
+        status.append(link, ".");
+        return;
+      }
+
+      let ready = false;
+      const showFailure = message => {
+        if (ready) return;
+        status.textContent = message;
+        retry.hidden = false;
+      };
+      retry.addEventListener("click", () => location.reload());
+      const timer = setTimeout(() => {
+        showFailure("Firebase sta impiegando troppo tempo. Controlla la connessione oppure premi Riprova.");
+      }, 10000);
+
+      window.addEventListener("controlroom-ready", () => {
+        ready = true;
+        clearTimeout(timer);
+        retry.hidden = true;
+      });
+      window.addEventListener("controlroom-unavailable", () => {
+        clearTimeout(timer);
+        showFailure("Firebase non è raggiungibile. Controlla la connessione e premi Riprova.");
+      });
+      import("./controlroom.js?v=2").catch(() => {
+        clearTimeout(timer);
+        showFailure("ControlRoom non si è caricata correttamente. Premi Riprova.");
+      });
+    })();
+  </script>
 </body>
 </html>
