@@ -10,8 +10,8 @@ body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(elli
 .masthead,.account{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .masthead{padding:18px 22px}
 .brand,nav,form{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.mark{width:42px;height:42px;display:grid;grid-template:repeat(2,7px)/repeat(2,7px);place-content:center;gap:4px;border-radius:12px;background:linear-gradient(145deg,#38a2ad,#146575);box-shadow:inset 0 1px 2px #ffffff90}
-.mark i{background:#edfeff;border-radius:1px}
+
+
 h1,h2,p{margin:0}
 h1{font-size:clamp(1.6rem,4vw,2.1rem);line-height:1.04;letter-spacing:-.04em}
 #today-label{color:var(--muted);font-size:.875rem;margin-top:3px}
@@ -57,7 +57,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 }
 .masthead[data-glass]{backdrop-filter:url("#controlroom-refraction") blur(2px) saturate(145%)}
 .glass-filter{position:absolute;width:0;height:0;overflow:hidden}
-.mark{background:linear-gradient(148deg,color-mix(in srgb,var(--mint) 55%,#36886a),#24664e)}
+
 .ecosystem-icon{width:1.15em;height:1.15em;flex:none}
 .masthead :is(.button,button){display:inline-flex;align-items:center;gap:7px;min-height:40px;border-radius:999px;background:light-dark(linear-gradient(160deg,#fff,#e3f5e9ac),linear-gradient(160deg,#35564b,#223d34));box-shadow:inset 0 1px 1px #ffffff60}
 .primary{color:#fff;background:#25614e;border-color:#25614e}
@@ -71,3 +71,5 @@ dialog::backdrop{background:#102a2480}
 .appearance-actions{display:flex;flex-wrap:wrap;gap:7px}
 #appearance-message:empty{display:none}
 #appearance-message{font-size:.875rem;color:var(--danger)}
+
+.controlroom-logo{display:block;width:50px;height:50px;flex:none;object-fit:contain;filter:drop-shadow(0 3px 4px #184e3a32)}
