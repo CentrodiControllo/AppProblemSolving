@@ -724,10 +724,10 @@ const academyModules = [
             "options": [
               "4,97",
               "0,75",
-              "5,69"
+              "5,53"
             ],
             "correct": 0,
-            "explanation": "La differenza è 0,75 V. Dividendo per l’errore standard di 0,151 V si ottiene circa 4,97. Il valore 5,69 si ottiene usando solo la deviazione del primo gruppo."
+            "explanation": "La differenza è 0,75 V. Dividendo per l’errore standard di 0,151 V si ottiene circa 4,97. Il valore 5,53 si ottiene usando solo la deviazione del primo gruppo."
           },
           {
             "question": "Con un intervallo al 95% da 0,43 a 1,07 V, puoi concludere che il vantaggio è almeno 0,50 V?",
