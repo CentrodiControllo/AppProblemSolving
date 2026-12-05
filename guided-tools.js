@@ -325,6 +325,10 @@ const caseFieldGuidance = {
   description:["Scrivi cosa hai osservato, dove e quando, quanti pezzi sono coinvolti e rispetto a quale requisito.","A −40 °C dopo 60 min, 2 relè su 5 superano il limite di 9,0 V."],
   notes:["Riporta fatti osservati, lotto, turno, misura o documento. Nella raccolta dati puoi registrare ogni osservazione in una riga.","Pezzo 2 del lotto 24: 9,37 V, strumento verificato."],
   effect:["Confronta prima e dopo, a parità di condizioni. Riporta campione, risultato, confronto con l’obiettivo e prossima verifica.","Da 6 pezzi fuori limite su 12 a 0 su 12 nella prova. Da confermare su altri lotti."],
+  rootCause:["Indica il meccanismo che produce il problema. Usa la prova per distinguere una causa da un’ipotesi.","La dima usurata lascia muovere il relè durante il montaggio."],
+  rootProof:["Descrivi il confronto o la prova che collega la causa al difetto.","Su 5 pezzi con dima usurata si osservano 2 fuori limite. Con dima integra, 0 su 5 nelle stesse condizioni."],
+  goal:["Definisci un risultato misurabile e in quale periodo verificarlo.","Al massimo 1 relè su 50 oltre 9,0 V nei prossimi tre lotti."],
+  verifyDate:["Indica la data prevista per controllare che il risultato si mantenga. Registra la data effettiva nella verifica."],
   actionTitle:["Scrivi un’attività concreta, iniziando con un verbo.","Verificare l’usura della dima."],
   owner:["Indica chi risponde dell’azione."],
   actionDate:["Scegli entro quando eseguire l’azione."],
@@ -336,9 +340,60 @@ function guidedHint(message, example) {
     +(example?'<details class="guided-example"><summary>Vedi esempio</summary><p>'+esc(example)+'</p></details>':'');
 }
 
+const caseExampleGroups = {
+  rele:{
+    description:['I relè non funzionano bene.','A −40 °C dopo 60 min, 2 relè su 5 superano 9,0 V: 9,37 e 9,61 V.'],
+    rootCause:['Colpa dell’operatore.','La dima usurata non trattiene il pezzo durante il montaggio.'],
+    actionTitle:['Controllare.','Sostituire la dima D12 entro il 20/12.']
+  },
+  saldatura:{
+    title:'Scheda S20 · ponti di stagno al collaudo visivo.',
+    tags:'Saldatura, ponte di stagno, lotto S20.',
+    description:['La saldatura è brutta.','Nel lotto S20, 22 schede su 200 hanno ponti di stagno (11%), contro un limite del 5%.'],
+    notes:'Campione di 200 schede sul turno mattina, controllo visivo alla stessa postazione.',
+    rootCause:['La macchina è sbagliata.','La maschera usurata deposita pasta in eccesso tra due piazzole.'],
+    rootProof:'Con maschera usurata: 11 su 100 con ponti. Con maschera integra: 2 su 100 a parità di impostazioni.',
+    goal:'Al massimo il 5% di schede con ponti nei prossimi tre lotti.',
+    effect:'Da 11 a 2 su 100 con stesso controllo; ripetere su altri due lotti.',
+    actionTitle:['Sistemare la macchina.','Sostituire la maschera M08 prima del prossimo lotto.']
+  },
+  trip:{
+    title:'Trip coil T40 · tempo di intervento oltre limite.',
+    tags:'Trip coil, tempo di intervento, lotto T40.',
+    description:['I trip coil sono lenti.','Nel lotto T40, 4 bobine su 30 superano il limite di intervento di 45 ms a 24 V.'],
+    notes:'Banco B2, 24 V e 23 °C; tempo rilevato dal comando alla commutazione.',
+    rootCause:['Il componente sembra scarso.','Il supporto del nucleo è disallineato e aumenta l’attrito.'],
+    rootProof:'Con supporto disallineato 4 su 30 oltre 45 ms; dopo il riallineamento 0 su 30 sullo stesso banco.',
+    goal:'0 bobine su 30 oltre 45 ms nel primo lotto validato.',
+    effect:'Da 4 a 0 su 30 oltre limite con lo stesso banco; controllare altri due lotti.',
+    actionTitle:['Fare un controllo.','Verificare il centraggio del supporto T40 prima di riavviare il banco.']
+  }
+};
+let caseExampleSector = 'rele';
+
+function caseExampleBody(key) {
+  const example = caseExampleGroups[caseExampleSector][key] ?? caseFieldGuidance[key]?.[1];
+  if (Array.isArray(example)) {
+    const [weak,strong] = example;
+    return '<div class="case-example-pair"><p><strong>✗ Debole</strong><br>'+esc(weak)+'</p>'
+      +'<p><strong>✓ Buono</strong><br>'+esc(strong)+'</p></div>';
+  }
+  return '<p>'+esc(example)+'</p>';
+}
+
+function changeCaseExamples(sector) {
+  if (!Object.hasOwn(caseExampleGroups,sector)) return;
+  caseExampleSector = sector;
+  document.querySelectorAll('[data-case-example]').forEach(node=>{
+    node.innerHTML = caseExampleBody(node.dataset.caseExample);
+  });
+}
+
 function caseHint(key) {
   const hint = caseFieldGuidance[key];
-  return hint ? guidedHint(...hint) : '';
+  if (!hint) return '';
+  return guidedHint(hint[0])+(hint[1]?'<details class="guided-example"><summary>Vedi esempio</summary>'
+    +'<div data-case-example="'+key+'">'+caseExampleBody(key)+'</div></details>':'');
 }
 
 function guidedNumber(value) {
@@ -382,8 +437,10 @@ function guidedSummary(tool, rows) {
     const [label,quantity] = values.reduce((a,b) => a[1] >= b[1] ? a : b);
     const display = number => number.toLocaleString('it-IT',{maximumFractionDigits:2});
     const incomplete = rows.length-values.length;
+    const uniqueLeader = values.filter(([,value]) => value === quantity).length === 1;
     return 'Categoria con il valore più alto: '+label+' · '+display(quantity)+' su '+display(total)
-      +(incomplete ? '. Righe vuote, incomplete o a zero escluse: '+incomplete : '');
+      +(incomplete ? '. Righe vuote, incomplete o a zero escluse: '+incomplete : '')
+      +(uniqueLeader ? '. Apri un 5 Perché su '+label+' per indagare la categoria.' : '. Le categorie al primo posto sono a pari merito.');
   }
   if (tool.name === 'Matrice priorità') {
     const alternatives = new Map();
@@ -447,6 +504,7 @@ function saveGuidedRows(key, target, rows) {
   if (key === 'measurements') target.measurements = rows;
   else target.table = rows;
   save();
+  if (key === 'measurements') refreshCasePath(target);
 }
 
 function updateGuidedPreview(key, tool) {
