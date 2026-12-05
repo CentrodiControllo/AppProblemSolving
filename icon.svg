@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <title>Pareto in prospettiva</title>
+  <title>Pareto in prospettiva con freccia verso l’alto a sinistra</title>
   <defs>
     <linearGradient id="tile" x1="0%" y1="0%" x2="95%" y2="100%">
       <stop stop-color="#bff8ff"/>
@@ -21,6 +21,7 @@
     <path d="M-50 80C116 215 303-30 562 51V-38H-50Z" fill="#ecffff" fill-opacity=".29"/>
     <rect x="10" y="10" width="492" height="492" rx="103" fill="none" stroke="#e8ffff" stroke-opacity=".62" stroke-width="7"/>
   </g>
+  <g transform="translate(512 0) scale(-1 1)">
   <path d="m88 383 291-49 57 29-291 60z" fill="#126084" fill-opacity=".30"/>
   <path d="m76 372 310-53 40 27-310 58z" fill="url(#base)"/>
   <path d="m116 404 310-58v12l-310 58-40-32v-12z" fill="#287eae"/>
@@ -41,11 +42,7 @@
       <path d="m307 264 27-19 60-10-27 19z" fill="#90dbf4" stroke="#81cde9"/>
     </g>
   </g>
-  <path d="m144 183 97-43 97-24" fill="none" stroke="#167ca6" stroke-opacity=".55" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="m144 178 97-43 97-24" fill="none" stroke="#f4ffff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-  <g fill="#f4ffff">
-    <circle cx="144" cy="178" r="13"/>
-    <circle cx="241" cy="135" r="13"/>
-    <circle cx="338" cy="111" r="13"/>
+    <path d="m139 182 91-37 137-39m-47-19 47 19-30 41" fill="none" stroke="#136c9b" stroke-opacity=".48" stroke-width="23" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 5)"/>
+    <path d="m139 182 91-37 137-39m-47-19 47 19-30 41" fill="none" stroke="#f4ffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>
