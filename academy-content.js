@@ -2,7 +2,7 @@
 const academyModules = [
   {
     "title": "Definire il problema",
-    "reference": "Parte 1 · pp. 8–15",
+    "reference": "Definire il problema",
     "lessons": [
       {
         "id": "1-1",
@@ -32,6 +32,16 @@ const academyModules = [
             ],
             "correct": 2,
             "explanation": "Un piccolo campione descrive ciò che hai osservato."
+          },
+          {
+            "question": "Quale frase è una descrizione misurabile del problema?",
+            "options": [
+              "Il relè è difettoso",
+              "Nel collaudo a −40 °C, 2 relè su 5 superano 9,0 V",
+              "Il grasso sembra sbagliato"
+            ],
+            "correct": 1,
+            "explanation": "Specifica condizione, frequenza e requisito."
           }
         ]
       },
@@ -63,6 +73,16 @@ const academyModules = [
             ],
             "correct": 0,
             "explanation": "Check valuta le evidenze raccolte nella prova."
+          },
+          {
+            "question": "Che cosa significa la «C» di PDCA (Plan, Do, Check, Act)?",
+            "options": [
+              "Costruire",
+              "Controllare: confrontare il risultato con l'obiettivo",
+              "Cambiare subito il processo"
+            ],
+            "correct": 1,
+            "explanation": "Check confronta le misure con il traguardo."
           }
         ]
       }
@@ -70,7 +90,7 @@ const academyModules = [
   },
   {
     "title": "Dati, campioni e misure",
-    "reference": "Parte 2 · pp. 16–28",
+    "reference": "Dati, campioni e misure",
     "lessons": [
       {
         "id": "2-1",
@@ -100,6 +120,16 @@ const academyModules = [
             ],
             "correct": 0,
             "explanation": "Ogni quota richiede il suo denominatore."
+          },
+          {
+            "question": "Un campione di 5 pezzi: 6,31 – 6,48 – 6,25 – 6,52 – 6,38. Qual è la media?",
+            "options": [
+              "6,38",
+              "6,39",
+              "6,40"
+            ],
+            "correct": 1,
+            "explanation": "31,94 diviso 5 fa 6,388."
           }
         ]
       },
@@ -107,7 +137,7 @@ const academyModules = [
         "id": "2-2",
         "name": "Variabilità e affidabilità della misura",
         "level": "Avanzato",
-        "lesson": "Controlla la forma della distribuzione prima di usare un modello normale. Distingui variazione del processo da variazione introdotta dallo strumento. In uno studio Gauge R&R, la ripetibilità riguarda repliche nelle stesse condizioni e la riproducibilità riguarda differenze tra operatori o condizioni definite. Valuta anche risoluzione e possibile scostamento rispetto a un riferimento.",
+        "lesson": "Controlla la forma della distribuzione prima di usare un modello normale. Distingui variazione del processo da variazione introdotta dallo strumento. In uno studio Gauge R&R, la ripetibilità riguarda repliche nelle stesse condizioni e la riproducibilità riguarda differenze tra operatori o condizioni definite. Valuta anche risoluzione e possibile scostamento rispetto a un riferimento. Criteri usati spesso (AIAG MSA, 4ª ed.): sotto il 10% il sistema di misura è buono; tra 10% e 30% può essere accettato secondo l'uso; sopra il 30% non è adatto. Attenzione: alcuni usano 6 deviazioni standard, altri 5,15. Scrivere sempre quale si usa.",
         "example": "Un %P/T del 17,5% significa che la dispersione di misura, espressa come 6 × GRR, occupa il 17,5% della tolleranza. Il giudizio dipende dall’uso, dal rischio e dai requisiti applicabili.",
         "exercise": "Disegna una prova incrociata con 3 operatori e 10 pezzi.",
         "solution": "Ogni operatore misura tutti i pezzi in ordine variato, almeno due volte e senza vedere i risultati precedenti. Mantieni il metodo costante.",
@@ -131,14 +161,164 @@ const academyModules = [
             ],
             "correct": 1,
             "explanation": "Lo stesso errore può avere conseguenze diverse secondo l’applicazione."
+          },
+          {
+            "question": "In uno studio di misura, la «ripetibilità» è…",
+            "options": [
+              "la differenza tra operatori diversi",
+              "la variazione dello stesso operatore con lo stesso strumento sullo stesso pezzo",
+              "la differenza tra due lotti"
+            ],
+            "correct": 1,
+            "explanation": "La ripetibilità tiene fissi operatore, strumento e pezzo."
           }
+        ]
+      },
+      {
+        "id": "3-4",
+        "name": "Misura per attributi e accordo tra operatori",
+        "level": "Avanzato",
+        "lesson": "Due operatori giudicano gli stessi pezzi come buoni o scarti, separatamente e con lo stesso criterio. Conta gli esiti uguali. Ripeti in ordine casuale e usa un riferimento per valutare accuratezza e accordo al netto del caso.",
+        "example": "Su 20 pezzi, 17 giudizi coincidono. Accordo osservato 85%.",
+        "exercise": "Conta le divergenze nella tabella.",
+        "solution": "3 divergenze; 17 diviso 20 = 85%.",
+        "questions": [
+          {
+            "question": "Qual è l'accordo osservato?",
+            "options": [
+              "85%",
+              "15%",
+              "100%"
+            ],
+            "correct": 0,
+            "explanation": "17/20 = 85%."
+          },
+          {
+            "question": "L'accordo prova che entrambi giudicano bene?",
+            "options": [
+              "Si",
+              "No, serve un riferimento"
+            ],
+            "correct": 1,
+            "explanation": "Entrambi possono commettere lo stesso errore."
+          }
+        ],
+        "lab": [
+          "Accordo al controllo visivo - dati didattici inventati",
+          [
+            "Pezzo",
+            "Operatore A",
+            "Operatore B"
+          ],
+          [
+            [
+              "1",
+              "Buono",
+              "Buono"
+            ],
+            [
+              "2",
+              "Scarto",
+              "Scarto"
+            ],
+            [
+              "3",
+              "Buono",
+              "Scarto"
+            ],
+            [
+              "4",
+              "Buono",
+              "Buono"
+            ],
+            [
+              "5",
+              "Scarto",
+              "Scarto"
+            ],
+            [
+              "6",
+              "Buono",
+              "Buono"
+            ],
+            [
+              "7",
+              "Buono",
+              "Buono"
+            ],
+            [
+              "8",
+              "Scarto",
+              "Buono"
+            ],
+            [
+              "9",
+              "Buono",
+              "Buono"
+            ],
+            [
+              "10",
+              "Buono",
+              "Buono"
+            ],
+            [
+              "11",
+              "Scarto",
+              "Scarto"
+            ],
+            [
+              "12",
+              "Buono",
+              "Buono"
+            ],
+            [
+              "13",
+              "Buono",
+              "Buono"
+            ],
+            [
+              "14",
+              "Scarto",
+              "Scarto"
+            ],
+            [
+              "15",
+              "Buono",
+              "Buono"
+            ],
+            [
+              "16",
+              "Buono",
+              "Buono"
+            ],
+            [
+              "17",
+              "Scarto",
+              "Scarto"
+            ],
+            [
+              "18",
+              "Buono",
+              "Scarto"
+            ],
+            [
+              "19",
+              "Buono",
+              "Buono"
+            ],
+            [
+              "20",
+              "Buono",
+              "Buono"
+            ]
+          ]
         ]
       }
     ]
   },
   {
     "title": "Scegliere e leggere i grafici",
-    "reference": "Parte 3 · pp. 29–42",
+    "reference": "Scegliere e leggere i grafici",
     "lessons": [
       {
         "id": "3-1",
@@ -168,6 +348,16 @@ const academyModules = [
             ],
             "correct": 1,
             "explanation": "La posizione sull’asse orizzontale rappresenta il tempo o la sequenza."
+          },
+          {
+            "question": "Quale grafico serve per vedere quali cause pesano di più?",
+            "options": [
+              "Pareto",
+              "Dispersione",
+              "Serie temporale"
+            ],
+            "correct": 0,
+            "explanation": "Il Pareto ordina le categorie per peso."
           }
         ]
       },
@@ -199,14 +389,113 @@ const academyModules = [
             ],
             "correct": 2,
             "explanation": "Il requisito è esterno alla carta di controllo."
+          },
+          {
+            "question": "Un lotto da 200 pezzi ha 22 difetti (11%). Il limite alto di controllo è circa 9,6%. Che cosa significa?",
+            "options": [
+              "Il lotto è dentro i limiti",
+              "Il lotto è fuori dal limite alto: va cercata una causa speciale",
+              "Il limite è sbagliato"
+            ],
+            "correct": 1,
+            "explanation": "11% supera 9,6% e richiede indagine."
           }
+        ]
+      },
+      {
+        "id": "3-3",
+        "name": "Regole di lettura delle carte di controllo",
+        "level": "Avanzato",
+        "lesson": "Cerca punti oltre i limiti, sequenze di 7 o 8 punti sullo stesso lato (secondo il set di regole adottato) e 6 punti consecutivi in salita o discesa. Documenta le regole prima di leggere la carta. Un segnale richiede indagine.",
+        "example": "Dati didattici inventati: nei primi 9 lotti, 63 pezzi su 1800 danno 3,50%. Con n=200, i limiti a tre sigma sono 0% e 7,40%.",
+        "exercise": "Interpreta il decimo lotto.",
+        "solution": "22 su 200 = 11%, oltre il limite superiore.",
+        "questions": [
+          {
+            "question": "Il 10o lotto e fuori controllo?",
+            "options": [
+              "Si",
+              "No"
+            ],
+            "correct": 0,
+            "explanation": "11% supera 7,40%."
+          },
+          {
+            "question": "Quale sequenza va indagata?",
+            "options": [
+              "Sei punti sempre crescenti",
+              "Un singolo punto vicino alla media"
+            ],
+            "correct": 0,
+            "explanation": "Una crescita consecutiva può segnalare deriva."
+          }
+        ],
+        "lab": [
+          "Saldature, carta p - dati didattici inventati",
+          [
+            "Lotto",
+            "Pezzi",
+            "Pezzi non conformi"
+          ],
+          [
+            [
+              "1",
+              "200",
+              "6"
+            ],
+            [
+              "2",
+              "200",
+              "8"
+            ],
+            [
+              "3",
+              "200",
+              "5"
+            ],
+            [
+              "4",
+              "200",
+              "9"
+            ],
+            [
+              "5",
+              "200",
+              "7"
+            ],
+            [
+              "6",
+              "200",
+              "4"
+            ],
+            [
+              "7",
+              "200",
+              "10"
+            ],
+            [
+              "8",
+              "200",
+              "6"
+            ],
+            [
+              "9",
+              "200",
+              "8"
+            ],
+            [
+              "10",
+              "200",
+              "22"
+            ]
+          ]
         ]
       }
     ]
   },
   {
     "title": "Verificare le cause radice",
-    "reference": "Parte 4 · pp. 43–52",
+    "reference": "Verificare le cause radice",
     "lessons": [
       {
         "id": "4-1",
@@ -236,6 +525,16 @@ const academyModules = [
             ],
             "correct": 2,
             "explanation": "Il difetto può sfuggire se il controllo non riproduce le condizioni rilevanti."
+          },
+          {
+            "question": "Quando si ferma il «5 Perché»?",
+            "options": [
+              "Dopo esattamente 5 domande",
+              "Quando si arriva a una causa che si può controllare e verificare",
+              "Quando qualcuno è d'accordo"
+            ],
+            "correct": 1,
+            "explanation": "La causa deve essere verificabile e utile per intervenire."
           }
         ]
       },
@@ -267,6 +566,16 @@ const academyModules = [
             ],
             "correct": 0,
             "explanation": "Il disegno della verifica determina ciò che puoi concludere."
+          },
+          {
+            "question": "Due dati vanno insieme (correlazione). Significa che uno causa l'altro?",
+            "options": [
+              "Sì, sempre",
+              "No: serve una verifica (prova o meccanismo)",
+              "Solo se il grafico è bello"
+            ],
+            "correct": 1,
+            "explanation": "La correlazione suggerisce un'ipotesi da verificare."
           }
         ]
       }
@@ -274,7 +583,7 @@ const academyModules = [
   },
   {
     "title": "Progettare e provare le contromisure",
-    "reference": "Parte 5 · pp. 53–64",
+    "reference": "Progettare e provare le contromisure",
     "lessons": [
       {
         "id": "5-1",
@@ -304,6 +613,16 @@ const academyModules = [
             ],
             "correct": 0,
             "explanation": "La geometria rende impossibile il montaggio sbagliato."
+          },
+          {
+            "question": "Differenza tra contenimento e correzione.",
+            "options": [
+              "Il contenimento protegge il cliente subito; la correzione sistema il pezzo o il processo",
+              "Sono la stessa cosa",
+              "La correzione viene prima del controllo"
+            ],
+            "correct": 0,
+            "explanation": "Prima si protegge il cliente, poi si corregge la non conformità."
           }
         ]
       },
@@ -335,6 +654,16 @@ const academyModules = [
             ],
             "correct": 1,
             "explanation": "La media e la conformità delle unità rispondono a domande diverse."
+          },
+          {
+            "question": "Perché si fa una prova «prima e dopo» con lo stesso metodo di misura?",
+            "options": [
+              "Per risparmiare tempo",
+              "Per essere certi che la differenza non dipenda da come si misura",
+              "Perché lo chiede il cliente"
+            ],
+            "correct": 1,
+            "explanation": "Si confrontano risultati ottenuti con lo stesso metodo."
           }
         ]
       },
@@ -366,6 +695,45 @@ const academyModules = [
             ],
             "correct": 2,
             "explanation": "Un’interazione descrive una risposta congiunta non additiva."
+          },
+          {
+            "question": "Più pezzi si provano, l'intervallo di confidenza (la fascia dove cade probabilmente il valore vero)…",
+            "options": [
+              "si allarga",
+              "resta uguale",
+              "si restringe"
+            ],
+            "correct": 2,
+            "explanation": "A parità di variabilità e confidenza, un campione più grande riduce l'incertezza."
+          }
+        ]
+      },
+      {
+        "id": "5-4",
+        "name": "Confronto tra due gruppi: intervallo e test di Welch",
+        "level": "Avanzato",
+        "lesson": "Welch confronta le medie di due gruppi indipendenti senza imporre varianze uguali. Valuta insieme significatività statistica, ampiezza della differenza e impatto pratico.",
+        "example": "Con 12 pezzi per gruppo, medie 8,95 e 8,20 V e s 0,47 e 0,23 V, SE=0,151, t=4,97, gdl circa 16. Differenza 0,75 V e IC 95% da 0,43 a 1,07 V.",
+        "exercise": "Interpreta l'intervallo rispetto a zero e rispetto a un vantaggio minimo di 0,50 V.",
+        "solution": "L'intervallo esclude zero, ma comprende valori minori di 0,50 V. Il vantaggio minimo non e dimostrato.",
+        "questions": [
+          {
+            "question": "Qual è la differenza stimata?",
+            "options": [
+              "0,47 V",
+              "0,75 V"
+            ],
+            "correct": 1,
+            "explanation": "8,95 meno 8,20."
+          },
+          {
+            "question": "Welch richiede varianze uguali?",
+            "options": [
+              "No",
+              "Si"
+            ],
+            "correct": 0,
+            "explanation": "L'errore standard usa le due varianze separatamente."
           }
         ]
       }
@@ -373,7 +741,7 @@ const academyModules = [
   },
   {
     "title": "Stabilizzare e standardizzare",
-    "reference": "Parte 6 · pp. 65–71",
+    "reference": "Stabilizzare e standardizzare",
     "lessons": [
       {
         "id": "6-1",
@@ -403,6 +771,16 @@ const academyModules = [
             ],
             "correct": 1,
             "explanation": "Chi controlla deve sapere cosa fare al superamento."
+          },
+          {
+            "question": "Un piano di controllo serve a…",
+            "options": [
+              "Mantenere il risultato: cosa si controlla, come, quanto spesso, chi",
+              "Cercare la causa",
+              "Scrivere il report"
+            ],
+            "correct": 0,
+            "explanation": "Il piano rende ripetibile il controllo nel tempo."
           }
         ]
       },
@@ -434,14 +812,102 @@ const academyModules = [
             ],
             "correct": 2,
             "explanation": "Gli indici presuppongono dati interpretabili e un processo stabile."
+          },
+          {
+            "question": "Un processo ha Cp = 2,00 e Cpk = 1,00. Che cosa indica?",
+            "options": [
+              "È centrato e ottimo",
+              "La media è decentrata. il lato più vicino ha Cpk = 1,00.",
+              "È instabile"
+            ],
+            "correct": 1,
+            "explanation": "Cpk inferiore a Cp segnala decentramento. L'adeguatezza va confrontata con il requisito."
           }
+        ]
+      },
+      {
+        "id": "6-3",
+        "name": "Cp/Cpk e Pp/Ppk: quale usare",
+        "level": "Avanzato",
+        "lesson": "Cp e Cpk usano la variabilità entro sottogruppi su un processo stabile. Pp e Ppk descrivono la prestazione usando la variabilità totale del periodo. Cpk e Ppk considerano anche il centraggio.",
+        "example": "Limiti XRF 2,0 e 4,0. Media 3,10 e deviazione campionaria totale 0,183. Sulle dieci misure si ottengono Pp=1,83 e Ppk=1,64. Per chiamarli Cp e Cpk serve una stima separata entro sottogruppi.",
+        "exercise": "Spiega perche Ppk e minore di Pp.",
+        "solution": "La media 3,10 e più vicina al limite superiore 4,0.",
+        "questions": [
+          {
+            "question": "Quali indici usano la variabilità totale?",
+            "options": [
+              "Cp/Cpk",
+              "Pp/Ppk"
+            ],
+            "correct": 1,
+            "explanation": "Pp e Ppk descrivono la prestazione osservata."
+          },
+          {
+            "question": "Quale indice risente del decentramento?",
+            "options": [
+              "Ppk",
+              "Pp"
+            ],
+            "correct": 0,
+            "explanation": "Ppk usa la distanza dal limite più vicino."
+          }
+        ],
+        "lab": [
+          "Spessore XRF - dati didattici inventati",
+          [
+            "Pezzo",
+            "Spessore (µm)"
+          ],
+          [
+            [
+              "1",
+              "2,8"
+            ],
+            [
+              "2",
+              "3,1"
+            ],
+            [
+              "3",
+              "3,0"
+            ],
+            [
+              "4",
+              "2,9"
+            ],
+            [
+              "5",
+              "3,2"
+            ],
+            [
+              "6",
+              "3,4"
+            ],
+            [
+              "7",
+              "3,3"
+            ],
+            [
+              "8",
+              "3,1"
+            ],
+            [
+              "9",
+              "3,0"
+            ],
+            [
+              "10",
+              "3,2"
+            ]
+          ]
         ]
       }
     ]
   },
   {
     "title": "Scegliere un metodo e scrivere il report",
-    "reference": "Parte 7 · pp. 72–82",
+    "reference": "Scegliere un metodo e scrivere il report",
     "lessons": [
       {
         "id": "7-1",
@@ -471,6 +937,16 @@ const academyModules = [
             ],
             "correct": 2,
             "explanation": "La chiusura richiede evidenze oltre all’esecuzione."
+          },
+          {
+            "question": "Nell'8D, la fase D3 è…",
+            "options": [
+              "l'azione di contenimento provvisoria",
+              "la chiusura del caso",
+              "la scelta del team"
+            ],
+            "correct": 0,
+            "explanation": "D1 forma il team, D2 descrive e D3 contiene."
           }
         ]
       },
@@ -502,6 +978,16 @@ const academyModules = [
             ],
             "correct": 0,
             "explanation": "Una persona deve poter ripetere e verificare il lavoro."
+          },
+          {
+            "question": "Nella mappa del flusso (VSM), un tempo di attesa tra due fasi è…",
+            "options": [
+              "valore aggiunto",
+              "spreco da ridurre",
+              "da non misurare"
+            ],
+            "correct": 1,
+            "explanation": "L'attesa allunga il tempo di attraversamento."
           }
         ]
       },
@@ -509,7 +995,7 @@ const academyModules = [
         "id": "7-3",
         "name": "FMEA e priorità di rischio",
         "level": "Avanzato",
-        "lesson": "Per ogni fase individua modo di guasto, effetto, causa e controlli. Valuta gravità, occorrenza e rilevabilità secondo il metodo adottato. L’RPN, se previsto, è G × O × R. Una gravità elevata merita esame anche con un punteggio complessivo più basso. Aggiorna la scheda quando cambi il processo o impari qualcosa dal campo.",
+        "lesson": "Per ogni fase individua modo di guasto, effetto, causa e controlli. Valuta gravità, occorrenza e rilevabilità secondo il metodo adottato. L’RPN, se previsto, è G × O × R. Una gravità elevata merita esame anche con un punteggio complessivo più basso. Aggiorna la scheda quando cambi il processo o impari qualcosa dal campo. Dal 2019 il manuale AIAG-VDA usa la Priorità di azione (Alta, Media, Bassa) al posto del solo RPN. L'RPN resta utile per imparare, ma può dare lo stesso numero a casi molto diversi.",
         "example": "Un modo di guasto con G=9, O=2, R=3 ha RPN 54. Un altro può avere RPN 120 e gravità minore. L’ordinamento numerico è solo un elemento della decisione.",
         "exercise": "Compila una riga FMEA per «lubrificante non idoneo a freddo».",
         "solution": "Effetto: tensione di commutazione fuori limite. Controllo: prova a freddo nella qualifica del materiale e piano di controllo in produzione. Rivedi la valutazione dopo evidenze.",
@@ -533,6 +1019,74 @@ const academyModules = [
             ],
             "correct": 1,
             "explanation": "La valutazione deve riflettere il processo e i controlli attuali."
+          },
+          {
+            "question": "FMEA: gravità 7, occorrenza 4, rilevabilità 5. Quanto fa l'RPN?",
+            "options": [
+              "16",
+              "140",
+              "35"
+            ],
+            "correct": 1,
+            "explanation": "7 per 4 per 5 fa 140."
+          }
+        ]
+      },
+      {
+        "id": "7-4",
+        "name": "Report NC e CAPA",
+        "level": "Base",
+        "lesson": "Documenta problema misurabile, contenimento, causa radice verificata, azione correttiva, prevenzione delle ricorrenze, verifica con data e chiusura. Riferimento: ISO 9001:2015, punto 10.2.",
+        "example": "Caso didattico: 8 pezzi graffiati su 100. Isola il lotto, verifica il contatto in imballaggio, aggiungi separatori e controlla i lotti successivi.",
+        "exercise": "Scrivi un criterio verificabile per chiudere.",
+        "solution": "Esempio: massimo 2 graffi su 100 in tre lotti consecutivi, con data e risultati registrati.",
+        "questions": [
+          {
+            "question": "Cosa tutela subito il cliente?",
+            "options": [
+              "Contenimento",
+              "Chiusura"
+            ],
+            "correct": 0,
+            "explanation": "Il contenimento riduce il rischio immediato."
+          },
+          {
+            "question": "Cosa giustifica la chiusura?",
+            "options": [
+              "Una promessa",
+              "Evidenze misurate di efficacia"
+            ],
+            "correct": 1,
+            "explanation": "Documenta risultati e criterio."
+          }
+        ]
+      },
+      {
+        "id": "7-5",
+        "name": "Rapporto 8D, fase per fase",
+        "level": "Avanzato",
+        "lesson": "D1 costituisci il team; D2 descrivi il problema; D3 contieni; D4 verifica le cause; D5 scegli e verifica le azioni permanenti; D6 applicale e validale; D7 previeni ricorrenze; D8 chiudi e riconosci il contributo del team.",
+        "example": "Per graffi da imballaggio, D3 isola il lotto, D4 verifica il punto di contatto, D6 valida la modifica su lotti reali.",
+        "exercise": "Indica una misura D7 per il caso.",
+        "solution": "Aggiorna istruzione e piano di controllo, forma gli operatori e verifica l'applicazione.",
+        "questions": [
+          {
+            "question": "In quale fase si verifica la causa?",
+            "options": [
+              "D3",
+              "D4"
+            ],
+            "correct": 1,
+            "explanation": "D4 riguarda le cause."
+          },
+          {
+            "question": "Quale fase previene la ricorrenza?",
+            "options": [
+              "D7",
+              "D2"
+            ],
+            "correct": 0,
+            "explanation": "D7 estende il controllo al sistema."
           }
         ]
       }
@@ -540,7 +1094,7 @@ const academyModules = [
   },
   {
     "title": "Software e comunicazione",
-    "reference": "Parte 8 · pp. 83–88",
+    "reference": "Software e comunicazione",
     "lessons": [
       {
         "id": "8-1",
@@ -570,6 +1124,16 @@ const academyModules = [
             ],
             "correct": 0,
             "explanation": "La tracciabilità rende verificabile la trasformazione dei dati."
+          },
+          {
+            "question": "Prima di caricare i dati in un programma, che cosa conviene fare?",
+            "options": [
+              "una colonna per variabile, una riga per misura, nessuna cella unita",
+              "unire le celle per l'ordine",
+              "scrivere unità e testo nelle celle dei numeri"
+            ],
+            "correct": 0,
+            "explanation": "Una tabella rettangolare consente calcoli e filtri."
           }
         ]
       },
@@ -601,6 +1165,16 @@ const academyModules = [
             ],
             "correct": 1,
             "explanation": "Rende chiari l’impegno richiesto e il prossimo controllo."
+          },
+          {
+            "question": "Presentando un risultato, che cosa non deve mancare?",
+            "options": [
+              "Solo il grafico",
+              "Cosa si è misurato, quanti pezzi, il risultato e la decisione proposta",
+              "Solo la media"
+            ],
+            "correct": 1,
+            "explanation": "Servono contesto, dimensione del campione, esito e decisione."
           }
         ]
       }
@@ -608,7 +1182,7 @@ const academyModules = [
   },
   {
     "title": "Laboratorio: relè a −40 °C",
-    "reference": "Parte 9 · pp. 89–97",
+    "reference": "Laboratorio: relè a −40 °C",
     "lessons": [
       {
         "id": "9-1",
@@ -638,6 +1212,16 @@ const academyModules = [
             ],
             "correct": 1,
             "explanation": "L’unità statistica del conteggio dei pezzi è il relè."
+          },
+          {
+            "question": "Nella tabella dei 5 relè (laboratorio), qual è il valore massimo a −40 °C dopo 60 min?",
+            "options": [
+              "9,37 V",
+              "9,61 V",
+              "9,05 V"
+            ],
+            "correct": 1,
+            "explanation": "Il massimo della colonna a 60 minuti è 9,61 V."
           }
         ]
       },
@@ -669,7 +1253,184 @@ const academyModules = [
             ],
             "correct": 2,
             "explanation": "La qualifica aggiornata riduce il rischio che il problema si ripeta con altri materiali."
+          },
+          {
+            "question": "Con 12 pezzi: sopra 9,0 V erano 6 su 12 con il vecchio grasso e 0 su 12 con il nuovo. Che cosa si può dire?",
+            "options": [
+              "Il nuovo è migliore, ma con 12 pezzi serve cautela: la «regola del tre» dice che con 0 difetti su 12 il rischio vero può arrivare fino al 25%",
+              "Il nuovo è perfetto",
+              "Non si può dire nulla"
+            ],
+            "correct": 0,
+            "explanation": "3 diviso 12 fa 25% come stima approssimata. Il limite superiore binomiale esatto al 95% è circa 22,1%."
           }
+        ]
+      },
+      {
+        "id": "9-3",
+        "name": "Laboratorio XRF",
+        "level": "Avanzato",
+        "lesson": "Dati didattici inventati. Calcola media, deviazione campionaria e prestazione totale usando limiti 2,0 e 4,0.",
+        "example": "Usa la deviazione totale delle dieci misure.",
+        "exercise": "Calcola Pp e Ppk e indica il limite più vicino.",
+        "solution": "Media 3,10; s=0,183; Pp=1,83; Ppk=1,64. Il limite superiore e il più vicino.",
+        "questions": [
+          {
+            "question": "Qual è la media?",
+            "options": [
+              "3,10",
+              "3,30"
+            ],
+            "correct": 0,
+            "explanation": "Somma 31,0 divisa per 10."
+          },
+          {
+            "question": "Qual è Ppk?",
+            "options": [
+              "1,83",
+              "1,64"
+            ],
+            "correct": 1,
+            "explanation": "La distanza dal limite vicino e 0,90."
+          }
+        ],
+        "lab": [
+          "Spessore XRF - dati didattici inventati",
+          [
+            "Pezzo",
+            "Spessore (µm)"
+          ],
+          [
+            [
+              "1",
+              "2,8"
+            ],
+            [
+              "2",
+              "3,1"
+            ],
+            [
+              "3",
+              "3,0"
+            ],
+            [
+              "4",
+              "2,9"
+            ],
+            [
+              "5",
+              "3,2"
+            ],
+            [
+              "6",
+              "3,4"
+            ],
+            [
+              "7",
+              "3,3"
+            ],
+            [
+              "8",
+              "3,1"
+            ],
+            [
+              "9",
+              "3,0"
+            ],
+            [
+              "10",
+              "3,2"
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "9-4",
+        "name": "Laboratorio saldatura: carta p",
+        "level": "Avanzato",
+        "lesson": "Dati didattici inventati. Traccia la frazione di pezzi non conformi per lotto. Stima i limiti dai primi nove lotti, poi confronta il decimo.",
+        "example": "Usa la frazione totale 63/1800 e n=200 per lotto.",
+        "exercise": "Calcola il limite alto e interpreta il decimo lotto.",
+        "solution": "Limite 7,40%; decimo lotto 11%. Indaga cosa e cambiato.",
+        "questions": [
+          {
+            "question": "Qual è la frazione del decimo lotto?",
+            "options": [
+              "7,40%",
+              "11%"
+            ],
+            "correct": 1,
+            "explanation": "22/200 = 11%."
+          },
+          {
+            "question": "Quale base usi per confrontare il decimo?",
+            "options": [
+              "I primi nove lotti",
+              "Solo il decimo"
+            ],
+            "correct": 0,
+            "explanation": "I primi nove sono la base di confronto dell'esercizio."
+          }
+        ],
+        "lab": [
+          "Saldature, carta p - dati didattici inventati",
+          [
+            "Lotto",
+            "Pezzi",
+            "Pezzi non conformi"
+          ],
+          [
+            [
+              "1",
+              "200",
+              "6"
+            ],
+            [
+              "2",
+              "200",
+              "8"
+            ],
+            [
+              "3",
+              "200",
+              "5"
+            ],
+            [
+              "4",
+              "200",
+              "9"
+            ],
+            [
+              "5",
+              "200",
+              "7"
+            ],
+            [
+              "6",
+              "200",
+              "4"
+            ],
+            [
+              "7",
+              "200",
+              "10"
+            ],
+            [
+              "8",
+              "200",
+              "6"
+            ],
+            [
+              "9",
+              "200",
+              "8"
+            ],
+            [
+              "10",
+              "200",
+              "22"
+            ]
+          ]
         ]
       }
     ]
@@ -778,6 +1539,35 @@ const academyResources = [
       [
         "Poka-yoke · VSM",
         "Prevenzione fisica dell’errore o rilevazione automatica. Mappa del flusso del valore."
+      ]
+    ]
+  ],
+  [
+    "Fonti e approfondimenti",
+    [
+      [
+        "Carte di controllo",
+        "AIAG, Statistical Process Control, 2ª ed.; ISO 7870-2; Western Electric, Statistical Quality Control Handbook (1956)."
+      ],
+      [
+        "Misura",
+        "AIAG, Measurement Systems Analysis, 4ª ed."
+      ],
+      [
+        "FMEA",
+        "AIAG & VDA, FMEA Handbook (2019)."
+      ],
+      [
+        "NC e CAPA",
+        "ISO 9001:2015, punto 10.2."
+      ],
+      [
+        "Capacità",
+        "ISO 22514; NIST/SEMATECH Engineering Statistics Handbook."
+      ],
+      [
+        "Statistica",
+        "D. Montgomery, Introduction to Statistical Quality Control; D. Wheeler, Understanding Variation; B. L. Welch (1947), The Generalization of Student's Problem when Several Different Population Variances are Involved."
       ]
     ]
   ]

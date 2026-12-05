@@ -1,31 +1,26 @@
-// Academy mantiene l’avanzamento nel browser, separato dai fascicoli di lavoro.
+const academyLessonIds = new Set(academyModules.flatMap(module => module.lessons.map(lesson => lesson.id)));
+function normalizeAcademyProgress(value) {
+  return {
+    last: academyLessonIds.has(value?.last) ? value.last : academyLessonIds.values().next().value,
+    completed: Array.isArray(value?.completed)
+      ? [...new Set(value.completed.filter(id => academyLessonIds.has(id)))] : []
+  };
+}
+
 const renderAcademy = (() => {
   const progressKey = 'appProblemSolving_academy_v1';
   const lessons = academyModules.flatMap(module => module.lessons);
-  const knownIds = new Set(lessons.map(lesson => lesson.id));
-  let progress = {last: lessons[0].id, completed: []};
-  try {
-    const saved = JSON.parse(localStorage.getItem(progressKey));
-    if (knownIds.has(saved?.last)) progress.last = saved.last;
-    if (Array.isArray(saved?.completed)) {
-      progress.completed = [...new Set(saved.completed.filter(id => knownIds.has(id)))];
-    }
-  } catch {
-    // La lettura resta disponibile anche se il browser blocca l’archiviazione.
-  }
+  const knownIds = academyLessonIds;
+  let progress = normalizeAcademyProgress();
   let showResources = false;
 
   function persist() {
+    s.academy = normalizeAcademyProgress(progress);
+    if (!save()) return false;
     try {
-      const stored = JSON.parse(localStorage.getItem(progressKey) || 'null');
-      if (Array.isArray(stored?.completed)) {
-        progress.completed = [...new Set([...progress.completed, ...stored.completed.filter(id => knownIds.has(id))])];
-      }
-      localStorage.setItem(progressKey, JSON.stringify(progress));
-      return true;
-    } catch {
-      return false;
-    }
+      localStorage.setItem(progressKey, JSON.stringify(s.academy));
+    } catch {}
+    return true;
   }
 
   function catalogue() {
@@ -53,8 +48,10 @@ const renderAcademy = (() => {
   }
 
   function labData(lessonId) {
+    const lab = lessons.find(lesson => lesson.id === lessonId)?.lab;
+    if (lab) return table(...lab);
     if (lessonId === '9-1') {
-      return table('Tensione di commutazione (V) · dati didattici', ['Relè', '+23 °C iniziale', '−40 °C · 30 min', '−40 °C · 60 min', '+23 °C ripristino'], [
+      return table('Tensione di commutazione (V) · dati didattici inventati', ['Relè', '+23 °C iniziale', '−40 °C · 30 min', '−40 °C · 60 min', '+23 °C ripristino'], [
         ['1', '6,31', '8,42', '8,58', '6,35'],
         ['2', '6,48', '8,91', '9,37', '6,52'],
         ['3', '6,25', '8,20', '8,36', '6,28'],
@@ -63,7 +60,7 @@ const renderAcademy = (() => {
       ]);
     }
     if (lessonId === '9-2') {
-      return table('Confronto a −40 °C dopo 60 min · dati didattici', ['Misura', 'Grasso attuale', 'Grasso nuovo'], [
+      return table('Confronto a −40 °C dopo 60 min · dati didattici inventati', ['Misura', 'Grasso attuale', 'Grasso nuovo'], [
         ['Pezzi', '12', '12'],
         ['Media', '8,95 V', '8,20 V'],
         ['Deviazione standard', '0,47 V', '0,23 V'],
@@ -89,6 +86,7 @@ const renderAcademy = (() => {
       +'<div class="academy-example"><h4>Esempio svolto</h4><p>'+esc(lesson.example)+'</p></div>'
       +labData(lesson.id)
       +'<h4>Esercizio</h4><p>'+esc(lesson.exercise)+'</p>'
+      +(lesson.exercise ? '<label>Scrivi qui la tua risposta<textarea rows="3"></textarea></label>' : '')
       +'<details class="academy-solution"><summary>Mostra la soluzione</summary><p>'+esc(lesson.solution)+'</p></details>'
       +'<form id="academy-quiz"><h4>Verifica la lezione</h4>'+questions
       +'<button type="submit" class="academy-primary">Controlla le risposte</button>'
@@ -106,7 +104,7 @@ const renderAcademy = (() => {
       +academyResources.map(([title, entries]) => '<details class="academy-resource"><summary>'+esc(title)+'</summary>'
         +'<dl>'+entries.map(([term, description]) => '<dt>'+esc(term)+'</dt><dd>'+esc(description)+'</dd>').join('')
         +'</dl></details>').join('')
-      +'<p class="academy-reference">Nel manuale · Appendici A–F, pp. 98–120</p></section>';
+      +'<p class="academy-reference">Nel manuale · Appendici A–F</p></section>';
   }
 
   function verify(lesson, form) {
@@ -135,11 +133,12 @@ const renderAcademy = (() => {
     const lesson = lessons.find(item => item.id === progress.last);
     const main = $('main');
     main.innerHTML = '<section class="academy-intro"><div><h2>Academy</h2>'
-      +'<p>Problem Solving industriale per produzione e qualità</p></div>'
+      +'<p>Problem Solving industriale per produzione e qualità. Tutti gli esempi usano dati didattici inventati.</p></div>'
       +'<div><strong id="academy-progress">'+progress.completed.length+' su '+lessons.length+' completate</strong>'
-      +'<small>Avanzamento salvato su questo dispositivo</small></div></section>'
+      +'<small>Usa Sincronizza adesso per aggiornare gli altri dispositivi</small></div></section>'
       +'<div class="academy-layout"><aside class="academy-sidebar" aria-label="Programma Academy">'
       +'<button type="button" data-academy-resources aria-pressed="'+showResources+'">Schede, modelli e formule</button>'
+      +'<button type="button" data-academy-reset>Azzera avanzamento</button>'
       +'<div id="academy-catalogue">'+catalogue()+'</div></aside>'
       +(showResources ? resourceView() : lessonView(lesson))+'</div>';
     main.querySelector('.academy-layout').addEventListener('click', event => {
@@ -152,6 +151,11 @@ const renderAcademy = (() => {
         persist();
       } else if (button.hasAttribute('data-academy-resources')) {
         showResources = !showResources;
+      } else if (button.hasAttribute('data-academy-reset')) {
+        if (!confirm('Azzerare i progressi di Academy?')) return;
+        progress = normalizeAcademyProgress();
+        showResources = false;
+        persist();
       } else {
         return;
       }
@@ -164,5 +168,12 @@ const renderAcademy = (() => {
     if (focus) $('academy-current-title').focus();
   }
 
-  return () => draw();
+  return () => {
+    let legacy;
+    if (!s.academy) {
+      try { legacy = JSON.parse(localStorage.getItem(progressKey)); } catch {}
+    }
+    progress = normalizeAcademyProgress(s.academy ?? legacy);
+    draw();
+  };
 })();
