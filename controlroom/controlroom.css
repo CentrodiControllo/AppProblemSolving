@@ -76,5 +76,28 @@ dialog::backdrop{background:#102a2480}
 
 .controlroom-logo{display:block;width:50px;height:50px;flex:none;object-fit:contain;filter:drop-shadow(0 3px 4px #184e3a32)}
 
-.project-colored{position:relative;padding-inline-start:13px}
-.project-colored::before{content:"";position:absolute;inset-block:9px;inset-inline-start:0;width:4px;border-radius:4px;background:var(--project-color)}
+
+
+.panel ul { display:grid; gap:9px; margin-top:11px; }
+.panel .overview-card {
+  --card-stripe:light-dark(#62a98b,#96d9ba);
+  padding:10px 11px 11px;
+  border:1px solid light-dark(#fff,#8fc6ad72);
+  border-inline-start:4px solid var(--card-stripe);
+  border-radius:12px;
+  background:light-dark(linear-gradient(145deg,#f9fffded,#f0fff4aa),linear-gradient(145deg,#35564b,#284a3d));
+  box-shadow:inset 0 1px 1px light-dark(#fff,#d5ffee40),0 6px 13px -9px #1e5140a0;
+}
+.panel .overview-card.project-colored {
+  --card-stripe:var(--project-color);
+  background:linear-gradient(120deg,
+    light-dark(color-mix(in srgb,var(--project-color) 12%,#f8fffb),color-mix(in srgb,var(--project-color) 22%,#29473d)),
+    light-dark(#f8fffbda,#27463c));
+}
+.overview-label {
+  display:inline-block;max-width:100%;margin-bottom:4px;padding:2px 6px;
+  border-radius:5px;background:light-dark(color-mix(in srgb,var(--card-stripe) 22%,#fff),#203a31);
+  color:var(--text);font-size:.77rem;font-weight:650;overflow-wrap:anywhere;
+}
+.overview-card .date { display:block;margin-top:3px; }
+.overview-card .meta { margin-top:2px; }

@@ -50,12 +50,12 @@ function overview(todo, cases, links) {
     .sort((a,b) => statuses.indexOf(a.status)-statuses.indexOf(b.status))
     .map(task => {
       const project = projects.get(task.projectId);
-      return {title:task.title,color:project?.color,
-        details:[project?.name,statusNames[task.status]].filter(Boolean).join(" · ")};
+      return {title:task.title,label:project?.name||sourceNames.todo,color:project?.color,
+        details:statusNames[task.status]};
     });
   const items = cases.filter(item => item.status !== "Chiuso")
     .sort((a,b) => (b.priority === "Alta")-(a.priority === "Alta") || text(b.date).localeCompare(text(a.date)))
-    .map(item => ({title:text(item.title)||"Fascicolo senza titolo",
+    .map(item => ({title:text(item.title)||"Fascicolo senza titolo",label:sourceNames.cases,
       details:[text(item.status)||"Aperto",text(item.code)].filter(Boolean).join(" · ")}));
 
   const due = new Map();
@@ -63,7 +63,8 @@ function overview(todo, cases, links) {
     if (isoDate(alarm.nextDate) && text(alarm.title).trim()) {
       const project = projects.get(alarm.projectId);
       due.set("reminder:"+alarm.id,{title:alarm.title,date:alarm.nextDate,color:project?.color,
-        details:[project?.name,"Promemoria "+sourceNames.todo,text(alarm.time)].filter(Boolean).join(" · ")});
+        label:project?.name||sourceNames.todo,
+        details:["Promemoria",text(alarm.time)].filter(Boolean).join(" · ")});
     }
   }
   for (const item of cases) {
@@ -71,7 +72,7 @@ function overview(todo, cases, links) {
     for (const action of array(item.actions)) {
       if (!action.done && isoDate(action.date) && text(action.title).trim()) {
         due.set("ps_action_"+item.id+"_"+action.id,{title:action.title,date:action.date,
-          details:[sourceNames.cases,text(item.title)].filter(Boolean).join(" · ")});
+          label:sourceNames.cases,details:text(item.title)});
       }
     }
   }
@@ -81,7 +82,7 @@ function overview(todo, cases, links) {
     due.delete(id);
     if (action.status !== "done" && isoDate(action.date) && text(action.title).trim()) {
       due.set(id,{title:action.title,date:action.date,
-        details:[text(action.caseTitle),statusNames[action.status]||"Da fare","Collegata a entrambe le app"].filter(Boolean).join(" · ")});
+        label:"Azione collegata",details:[text(action.caseTitle),statusNames[action.status]||"Da fare"].filter(Boolean).join(" · ")});
     }
   }
   return {tasks,cases:items,due:[...due.values()].sort((a,b) => a.date.localeCompare(b.date)||a.title.localeCompare(b.title,"it"))};
@@ -108,9 +109,16 @@ function renderPanel(key, rows, dependencies, emptyText) {
   const today = todayRome();
   for (const entry of limited) {
     const row = document.createElement("li");
+    row.className = "overview-card";
     if (entry.color) {
       row.classList.add("project-colored");
       row.style.setProperty("--project-color",entry.color);
+    }
+    if (entry.label) {
+      const badge = document.createElement("span");
+      badge.className = "overview-label";
+      badge.textContent = entry.label;
+      row.append(badge);
     }
     const title = document.createElement("strong");
     title.textContent = entry.title;
