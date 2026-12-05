@@ -315,11 +315,16 @@ body:not(.dark) .case-save-footer .case-save-button {
   color:#fff;
   border-color:#307780;
 }
+
+.controlroom-link {display:inline-flex;align-items:center;gap:6px;border:1px solid currentColor;border-radius:999px;color:inherit;text-decoration:none;padding:6px 9px;font-size:.88em;font-weight:650;}
+.controlroom-link .ecosystem-icon {width:1.12em;height:1.12em;}
+.controlroom-link:hover,.controlroom-link:focus-visible {background:#bbeced66;}
 </style>
 <header class="app-header">
   <div class="topbar">
     <h1 id="brand"></h1>
     <div class="header-actions">
+      <a class="controlroom-link" href="./controlroom/"><svg class="ecosystem-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><rect x="14" y="14" width="7" height="7" rx="1.2"/></svg> ControlRoom</a>
       <button onclick="custom()">⚙ Personalizza</button>
       <button onclick="backup()">Backup</button>
       <button onclick="document.getElementById('restore').click()">Importa</button>

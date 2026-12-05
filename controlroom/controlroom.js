@@ -1,7 +1,7 @@
 
 const $ = id => document.getElementById(id);
 const statusNames = {todo:"Da fare", doing:"In corso", test:"In test", done:"Fatto"};
-const sourceNames = {todo:"ToDoApp", cases:"ProblemSolvingApp", links:"azioni collegate"};
+const sourceNames = {todo:"ToDo", cases:"Problem Solving", links:"azioni collegate"};
 const statuses = ["doing","test","todo"];
 function isoDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -58,7 +58,7 @@ function overview(todo, cases, links) {
   for (const alarm of array(todo?.alerts)) {
     if (isoDate(alarm.nextDate) && text(alarm.title).trim()) {
       due.set("reminder:"+alarm.id,{title:alarm.title,date:alarm.nextDate,
-        details:["Promemoria ToDoApp",text(alarm.time)].filter(Boolean).join(" · ")});
+        details:["Promemoria "+sourceNames.todo,text(alarm.time)].filter(Boolean).join(" · ")});
     }
   }
   for (const item of cases) {
@@ -66,7 +66,7 @@ function overview(todo, cases, links) {
     for (const action of array(item.actions)) {
       if (!action.done && isoDate(action.date) && text(action.title).trim()) {
         due.set("ps_action_"+item.id+"_"+action.id,{title:action.title,date:action.date,
-          details:["ProblemSolvingApp",text(item.title)].filter(Boolean).join(" · ")});
+          details:[sourceNames.cases,text(item.title)].filter(Boolean).join(" · ")});
       }
     }
   }
@@ -216,6 +216,110 @@ async function startControlRoom() {
   });
 }
 
+
+const appearanceKey = "controlroom_appearance_v1";
+const appearanceDefaults = {name:"ControlRoom",todo:"ToDo",cases:"Problem Solving",accent:"#a7d9bd",transparency:50,theme:"system"};
+
+function normalizeAppearance(value) {
+  const clean = Object.fromEntries(["name","todo","cases"].map(key => {
+    const label = typeof value?.[key] === "string" ? value[key].trim().slice(0,key==="name"?36:30) : "";
+    return [key,label||appearanceDefaults[key]];
+  }));
+  const level = Number(value?.transparency);
+  return {...clean,
+    accent: typeof value?.accent === "string" && /^#[a-f0-9]{6}$/i.test(value.accent) ? value.accent : appearanceDefaults.accent,
+    transparency:Number.isFinite(level)&&level>=0&&level<=100?level:appearanceDefaults.transparency,
+    theme:["system","light","dark"].includes(value?.theme)?value.theme:appearanceDefaults.theme
+  };
+}
+
+function initAppearance() {
+  const modal = $("appearance-dialog"), form = $("appearance-form");
+  let current = appearanceDefaults;
+  try { current = normalizeAppearance(JSON.parse(localStorage.getItem(appearanceKey))); } catch {}
+  const apply = values => {
+    $("controlroom-name").textContent = values.name;
+    document.title = values.name;
+    document.documentElement.dataset.theme = values.theme;
+    document.documentElement.style.setProperty("--mint",values.accent);
+    document.documentElement.style.setProperty("--transparency",values.transparency/100);
+    document.querySelectorAll("[data-app-label]").forEach(node => {
+      node.textContent = values[node.dataset.appLabel];
+    });
+    sourceNames.todo = values.todo;
+    sourceNames.cases = values.cases;
+    if (!$("dashboard").hidden) renderDashboard();
+  };
+  const fill = values => {
+    for (const [key,value] of Object.entries(values)) form.elements.namedItem(key).value = value;
+    $("appearance-message").textContent = "";
+  };
+  apply(current);
+  $("customize-controlroom").addEventListener("click",() => { fill(current); modal.showModal(); });
+  $("appearance-reset").addEventListener("click",() => fill(appearanceDefaults));
+  $("appearance-close").addEventListener("click",() => modal.close());
+  form.addEventListener("submit",event => {
+    event.preventDefault();
+    const next = normalizeAppearance(Object.fromEntries(new FormData(form)));
+    try {
+      localStorage.setItem(appearanceKey,JSON.stringify(next));
+    } catch {
+      $("appearance-message").textContent = "Questo browser non ha salvato le preferenze.";
+      return;
+    }
+    current = next;
+    apply(current);
+    modal.close();
+  });
+}
+
+function initGlass() {
+  if (!/\b(?:Chrome|Chromium|Edg)\//.test(navigator.userAgent) ||
+      !CSS.supports("backdrop-filter", 'url("#controlroom-refraction")')) return;
+  function edgeMap(element) {
+    const {width, height} = element.getBoundingClientRect();
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.ceil(width / 3));
+    canvas.height = Math.max(1, Math.ceil(height / 3));
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    const edge = context.createImageData(canvas.width, canvas.height);
+    const radius = Math.min(parseFloat(getComputedStyle(element).borderTopLeftRadius) || 24, width / 2, height / 2);
+    for (let y = 0; y < canvas.height; y++) {
+      for (let x = 0; x < canvas.width; x++) {
+        const px = (x + .5) * width / canvas.width - width / 2;
+        const py = (y + .5) * height / canvas.height - height / 2;
+        const dx = Math.abs(px) - width / 2 + radius;
+        const dy = Math.abs(py) - height / 2 + radius;
+        const distance = Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - radius;
+        const strength = Math.max(0, 1 - Math.abs(distance + 6) / 18) ** 2;
+        const nx = dx > 0 && dy > 0 ? dx / Math.hypot(dx, dy) : Number(dx >= dy);
+        const ny = dx > 0 && dy > 0 ? dy / Math.hypot(dx, dy) : Number(dy > dx);
+        const i = (y * canvas.width + x) * 4;
+        edge.data[i] = 128 - Math.sign(px) * nx * strength * 113;
+        edge.data[i + 1] = 128 - Math.sign(py) * ny * strength * 113;
+        edge.data[i + 3] = 255;
+      }
+    }
+    context.putImageData(edge, 0, 0);
+    return canvas.toDataURL();
+  }
+  const header = document.querySelector(".masthead");
+  const image = document.querySelector("#controlroom-refraction feImage");
+  const observer = new ResizeObserver(() => {
+    const {width,height} = header.getBoundingClientRect();
+    const map = edgeMap(header);
+    if (!map) return;
+    image.setAttribute("width",width);
+    image.setAttribute("height",height);
+    image.setAttribute("href",map);
+    header.dataset.glass = "true";
+  });
+  observer.observe(header);
+}
+
+initAppearance();
+initGlass();
 startControlRoom().catch(() => {
   window.dispatchEvent(new Event("controlroom-unavailable"));
 });
