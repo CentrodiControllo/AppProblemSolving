@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#edf8f2"/><stop offset="1" stop-color="#94cdb1"/></linearGradient></defs><rect width="512" height="512" rx="100" fill="url(#g)"/><g fill="none" stroke="#467c65" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"><circle cx="220" cy="210" r="105"/><path d="M296 286l90 90M165 210l38 38 75-83"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="glass" x1="0%" y1="0%" x2="95%" y2="100%">
+      <stop stop-color="#bdf6f2"/>
+      <stop offset=".50" stop-color="#4fb6ba"/>
+      <stop offset="1" stop-color="#166c78"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="14%" y1="0%" x2="80%" y2="100%">
+      <stop stop-color="#f0fffd"/>
+      <stop offset=".60" stop-color="#b6eae9" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#defdff" stop-opacity=".86"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <path d="M0 0h512v512H0z" fill="url(#glass)"/>
+    <path d="M-65 325c125-86 214-77 325-20 101 52 183 46 317-42v261H-65z" fill="#d9ffff" fill-opacity=".29"/>
+    <path d="M-50 373C82 275 168 292 276 349c107 56 194 24 282-43" fill="none" stroke="#f1ffff" stroke-opacity=".68" stroke-width="8"/>
+    <rect x="11" y="11" width="490" height="490" rx="103" fill="none" stroke="url(#rim)" stroke-width="8"/>
+  </g>
+  <circle cx="231" cy="219" r="115" fill="#e1fffd" fill-opacity=".23" stroke="#135869" stroke-width="25"/>
+  <path d="m314 302 74 74" fill="none" stroke="#135869" stroke-width="32" stroke-linecap="round"/>
+  <path d="m179 223 37 37 66-77" fill="none" stroke="#f9ffff" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
