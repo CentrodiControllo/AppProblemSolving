@@ -2,10 +2,45 @@
 *{box-sizing:border-box}body{--accent:#C5E8D6;--ink:#285E49;--panel:#ffffffb8;margin:0;font:16px system-ui;color:var(--ink);background:linear-gradient(125deg,#edf8f2,var(--accent),#e8e2f5) fixed;min-height:100vh}body.dark{--ink:#e0f5e9;--panel:#243e36;background:#142b25}header,main{max-width:1100px;margin:auto;padding:20px}header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:24px;margin:0;flex:1}nav{display:flex;gap:8px;flex-wrap:wrap}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #789e8b88;border-radius:12px;padding:10px;background:var(--panel)}button{cursor:pointer}button:hover,button.active{background:var(--accent);color:#285E49}section,.panel{background:var(--panel);border:1px solid #fff9;border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 8px 25px #315d4914;backdrop-filter:blur(16px)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}label{display:block;margin:10px 0 4px}input,textarea,select{max-width:100%}textarea{width:100%;min-height:90px}input[type=text]{width:100%}small{opacity:.8}h2,h3{margin-top:0}.bar{height:12px;background:#a5b9ad55;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#467c65}.danger{color:#a52a38}dialog{border:0;border-radius:20px;background:var(--panel);color:var(--ink);max-width:95vw;width:650px;backdrop-filter:blur(20px)}dialog::backdrop{background:#0005}pre{white-space:pre-wrap} @media print{header,button,nav,.noprint{display:none!important}body{background:white;color:black}section{box-shadow:none}}
 body:not(.dark){background:radial-gradient(ellipse at 10% 20%,#91c9ac 0%,transparent 48%),radial-gradient(ellipse at 85% 70%,color-mix(in srgb,var(--accent),#77b79a 35%),transparent 55%),linear-gradient(125deg,#e3f5ed,#f2faf6);background-attachment:fixed}
 body:not(.dark) header,body:not(.dark) section,body:not(.dark) .panel{background:linear-gradient(145deg,#ffffff80,#ffffff25 48%,#ffffff50);border:1px solid #ffffffd9;box-shadow:inset 0 2px 3px #fff,inset 0 -2px 4px #ffffff80,inset 2px 0 3px #ffffff70,0 8px 20px #316b4925;-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px)}
-header{border-radius:0 0 22px 22px}nav{width:100%}nav button{flex:1}body:not(.dark) button{background:linear-gradient(165deg,#fff 0%,var(--accent) 42%,color-mix(in srgb,var(--accent),#78b49a 30%) 55%,#e8fff1 100%);border:1px solid #ffffffde;box-shadow:inset 0 2px 3px white,inset 0 -2px 3px #ffffffaa,0 4px 9px #376d5030}body:not(.dark) button.active{outline:2px solid #467c65;outline-offset:-2px}body:not(.dark) input,body:not(.dark) textarea,body:not(.dark) select{background:#ffffffb0;border-color:#ffffffee}body:not(.dark) dialog{background:#edf8f2}dialog{max-height:90vh;overflow:auto}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #467c65;outline-offset:2px}@media(max-width:600px){header,main{padding:12px}section,.panel{padding:14px}nav button{font-size:13px;padding:8px}.grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}section,.panel,dialog{border-radius:var(--round,22px)}body:not(.dark) section,body:not(.dark) .panel{background:linear-gradient(145deg,rgba(255,255,255,var(--glass,.5)),#ffffff25 48%,rgba(255,255,255,var(--glass,.5)))}[hidden]{display:none!important}</style><header><h1 id="brand"></h1><button onclick="custom()">⚙ Personalizza</button><button onclick="backup()">Backup</button><button onclick="document.getElementById('restore').click()">Importa</button><input hidden type="file" id="restore" accept=".json" onchange="restoreFile(this)"><nav id="nav"></nav></header><main id="main"></main><dialog id="dlg"></dialog><script>
+header{border-radius:0 0 22px 22px}nav{width:100%}nav button{flex:1}body:not(.dark) button{background:linear-gradient(165deg,#fff 0%,var(--accent) 42%,color-mix(in srgb,var(--accent),#78b49a 30%) 55%,#e8fff1 100%);border:1px solid #ffffffde;box-shadow:inset 0 2px 3px white,inset 0 -2px 3px #ffffffaa,0 4px 9px #376d5030}body:not(.dark) button.active{outline:2px solid #467c65;outline-offset:-2px}body:not(.dark) input,body:not(.dark) textarea,body:not(.dark) select{background:#ffffffb0;border-color:#ffffffee}body:not(.dark) dialog{background:#edf8f2}dialog{max-height:90vh;overflow:auto}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #467c65;outline-offset:2px}@media(max-width:600px){header,main{padding:12px}section,.panel{padding:14px}nav button{font-size:13px;padding:8px}.grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}section,.panel,dialog{border-radius:var(--round,22px)}body:not(.dark) section,body:not(.dark) .panel{background:linear-gradient(145deg,rgba(255,255,255,var(--glass,.5)),#ffffff25 48%,rgba(255,255,255,var(--glass,.5)))}[hidden]{display:none!important}</style><header><h1 id="brand"></h1><button onclick="custom()">⚙ Personalizza</button><button onclick="backup()">Backup</button><button onclick="document.getElementById('restore').click()">Importa</button><input hidden type="file" id="restore" accept=".json" onchange="restoreFile(this)"><nav id="nav"></nav></header><aside style="max-width:1100px;margin:auto;padding:0 20px">
+<section id="cloud" class="noprint" aria-label="Sincronizzazione Firebase">
+  <h2>Sincronizzazione</h2>
+  <p id="cloud-status" role="status">Connessione a Firebase in preparazione. Il salvataggio locale è disponibile.</p>
+  <form id="cloud-login" hidden>
+    <div class="row">
+      <label>Email <input name="email" type="email" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <button>Accedi</button>
+    </div>
+  </form>
+  <div id="cloud-controls" hidden>
+    <p id="cloud-account"></p>
+    <div class="row"><button id="cloud-sync">Sincronizza adesso</button><button id="cloud-logout">Esci da Firebase</button></div>
+  </div>
+  <div id="cloud-conflict" hidden>
+    <p>L’archivio sul dispositivo e quello su Firebase sono diversi. Scarica le copie da conservare prima di scegliere quale usare.</p>
+    <div class="row">
+      <button id="cloud-export-local">Scarica copia locale</button>
+      <button id="cloud-export-remote">Scarica copia Firebase</button>
+      <button id="cloud-keep-local">Usa la copia locale</button>
+      <button id="cloud-keep-remote">Usa la copia Firebase</button>
+    </div>
+  </div>
+</section></aside><main id="main"></main><dialog id="dlg"></dialog><script>
 const KEY='appProblemSolving_v1', tools=['5 Why','Ishikawa','Pareto','5W2H','8D','PDCA','A3','5S','Matrice priorità','RCA','Piano azioni'];const fields={'5 Why':['Problema','Perché 1','Perché 2','Perché 3','Perché 4','Perché 5','Causa ipotizzata','Evidenza di verifica'],Ishikawa:['Effetto','Metodo','Macchina','Materiale','Manodopera','Misura','Ambiente','Verifica delle cause'],'5W2H':['What – cosa','Why – perché','Where – dove','When – quando','Who – chi','How – come','How much – quanto'],'8D':['D1 Team','D2 Problema','D3 Contenimento','D4 Cause','D5 Azioni permanenti','D6 Attuazione','D7 Prevenzione','D8 Chiusura'],PDCA:['Plan','Do','Check','Act'],A3:['Contesto','Situazione attuale','Obiettivo','Cause','Contromisure','Piano','Verifica'],'5S':['Separare','Ordinare','Pulire','Standardizzare','Mantenere'],'Matrice priorità':['Alternative','Criteri e pesi','Valutazioni','Decisione'],RCA:['Problema','Evidenze','Ipotesi','Verifica','Causa confermata'],'Piano azioni':['Obiettivo','Azioni','Responsabili','Scadenze','Verifica']};
-let s={cases:[],quick:[],templates:[],prefs:{name:'AppProblemSolving',accent:'#C5E8D6',dark:false,favs:['5 Why','Ishikawa','Pareto'],study:{accent:'#C5E8D6',dark:false},graphs:true},pin:null};try{let x=JSON.parse(localStorage.getItem(KEY));if(x)s=x}catch(e){}let page='Home',current=null;const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),id=()=>crypto.randomUUID(),today=()=>new Date().toISOString().slice(0,10);function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){alert('Salvataggio locale non riuscito: esporta un backup.')}}function go(p){page=p;current=null;render()}function btn(t,js){return '<button onclick="'+js+'">'+esc(t)+'</button>'}function render(){let p=page==='Academy'?s.prefs.study:s.prefs;document.body.classList.toggle('dark',p.dark);document.body.style.setProperty('--accent',p.accent);document.body.style.setProperty('--round',(p.radius??22)+'px');document.body.style.setProperty('--glass',(p.glass??50)/100);document.body.style.fontSize=(p.font??16)+'px';$('brand').textContent=s.prefs.name;$('nav').innerHTML=['Home','Fascicoli','Strumenti','Academy'].map(n=>'<button class="'+(page===n?'active':'')+'" onclick="go(\''+n+'\')">'+esc(s.prefs.labels?.[n]||n)+'</button>').join('');if(current){detail();return}if(page==='Home')home();if(page==='Fascicoli')archive();if(page==='Strumenti')toolbox();if(page==='Academy')$('main').innerHTML='<section><h2>Academy</h2><p>Area studio separata dal lavoro. Lezioni e test saranno sviluppati nella fase 3.</p><h3>Programma previsto</h3><p>Fondamenti · Definizione del problema · Cause · Statistica · Metodi strutturati · Lean e 5S · Azioni correttive · Laboratorio</p></section>'}
-function home(){let c=s.cases.find(x=>x.id===s.pin)||s.cases.find(x=>x.status!=='Chiuso'),actions=s.cases.flatMap(x=>x.actions);$('main').innerHTML='<div class="grid" '+(s.prefs.stats===false?'hidden':'')+'>'+[['Fascicoli aperti',s.cases.filter(x=>x.status!=='Chiuso').length],['Azioni da completare',actions.filter(x=>!x.done).length],['Chiusi',s.cases.filter(x=>x.status==='Chiuso').length]].map(x=>'<section><small>'+x[0]+'</small><h2>'+x[1]+'</h2></section>').join('')+'</div><section><h2>Fascicolo in evidenza</h2>'+ (c?'<h3>'+esc(c.title)+'</h3><p>'+esc(c.status)+' · '+esc(c.description)+'</p>'+progress(c)+(s.prefs.graphs?c.tools.filter(t=>t.name==='Pareto').map(pareto).join(''):'')+btn('Apri fascicolo',"openCase('"+c.id+"')"):'<p>Nessun fascicolo in corso.</p>')+'</section><div class="grid">'+btn('＋ Nuovo fascicolo','newCase()')+btn('Analisi rapida',"go(\'Strumenti\')")+btn('Academy',"go(\'Academy\')")+'</div><section '+(s.prefs.favorites===false?'hidden':'')+'><h3>Strumenti preferiti</h3><div class="row">'+s.prefs.favs.map(n=>btn(n,"quick('"+n+"')")).join('')+'</div></section><small>Salvataggio locale · Firebase e IA non collegati</small>'}
+let s={cases:[],quick:[],templates:[],prefs:{name:'AppProblemSolving',accent:'#C5E8D6',dark:false,favs:['5 Why','Ishikawa','Pareto'],study:{accent:'#C5E8D6',dark:false},graphs:true},pin:null};const initialArchive=JSON.stringify(s);
+let localSource=null;
+try{localSource=localStorage.getItem(KEY);let x=JSON.parse(localSource);if(x)s=x}catch(e){}let page='Home',current=null;const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),id=()=>crypto.randomUUID(),today=()=>new Date().toISOString().slice(0,10);function save(){
+  try {
+    if(localStorage.getItem(KEY)!==localSource) throw Error('Modifica in un’altra scheda');
+    const payload=JSON.stringify(s);
+    localStorage.setItem(KEY,payload);
+    localSource=payload;
+  } catch(e) {
+    alert('Salvataggio locale non riuscito. Esporta questa copia con Backup prima di ricaricare la pagina.');
+  }
+}function go(p){page=p;current=null;render()}function btn(t,js){return '<button onclick="'+js+'">'+esc(t)+'</button>'}function render(){let p=page==='Academy'?s.prefs.study:s.prefs;document.body.classList.toggle('dark',p.dark);document.body.style.setProperty('--accent',p.accent);document.body.style.setProperty('--round',(p.radius??22)+'px');document.body.style.setProperty('--glass',(p.glass??50)/100);document.body.style.fontSize=(p.font??16)+'px';$('brand').textContent=s.prefs.name;$('nav').innerHTML=['Home','Fascicoli','Strumenti','Academy'].map(n=>'<button class="'+(page===n?'active':'')+'" onclick="go(\''+n+'\')">'+esc(s.prefs.labels?.[n]||n)+'</button>').join('');if(current){detail();return}if(page==='Home')home();if(page==='Fascicoli')archive();if(page==='Strumenti')toolbox();if(page==='Academy')$('main').innerHTML='<section><h2>Academy</h2><p>Area studio separata dal lavoro. Lezioni e test saranno sviluppati nella fase 3.</p><h3>Programma previsto</h3><p>Fondamenti · Definizione del problema · Cause · Statistica · Metodi strutturati · Lean e 5S · Azioni correttive · Laboratorio</p></section>'}
+function home(){let c=s.cases.find(x=>x.id===s.pin)||s.cases.find(x=>x.status!=='Chiuso'),actions=s.cases.flatMap(x=>x.actions);$('main').innerHTML='<div class="grid" '+(s.prefs.stats===false?'hidden':'')+'>'+[['Fascicoli aperti',s.cases.filter(x=>x.status!=='Chiuso').length],['Azioni da completare',actions.filter(x=>!x.done).length],['Chiusi',s.cases.filter(x=>x.status==='Chiuso').length]].map(x=>'<section><small>'+x[0]+'</small><h2>'+x[1]+'</h2></section>').join('')+'</div><section><h2>Fascicolo in evidenza</h2>'+ (c?'<h3>'+esc(c.title)+'</h3><p>'+esc(c.status)+' · '+esc(c.description)+'</p>'+progress(c)+(s.prefs.graphs?c.tools.filter(t=>t.name==='Pareto').map(pareto).join(''):'')+btn('Apri fascicolo',"openCase('"+c.id+"')"):'<p>Nessun fascicolo in corso.</p>')+'</section><div class="grid">'+btn('＋ Nuovo fascicolo','newCase()')+btn('Analisi rapida',"go(\'Strumenti\')")+btn('Academy',"go(\'Academy\')")+'</div><section '+(s.prefs.favorites===false?'hidden':'')+'><h3>Strumenti preferiti</h3><div class="row">'+s.prefs.favs.map(n=>btn(n,"quick('"+n+"')")).join('')+'</div></section><small>Salvataggio nel browser</small>'}
 function progress(c){let n=c.actions.length,d=c.actions.filter(a=>a.done).length;return '<p>Azioni completate: '+d+' / '+n+'</p><div class="bar"><i style="width:'+(n?100*d/n:0)+'%"></i></div>'}
 function archive(){ $('main').innerHTML='<section><div class="row"><h2>Fascicoli</h2>'+btn('Nuovo','newCase()')+'</div><input id="search" placeholder="Cerca titolo, codice, processo, descrizione" oninput="listCases()"><select id="filter" onchange="listCases()"><option>Tutti</option><option>Aperto</option><option>In analisi</option><option>Chiuso</option></select><div id="results"></div></section>';listCases()}
 function listCases(){let q=$('search').value.toLowerCase(),f=$('filter').value;$('results').innerHTML=s.cases.filter(c=>(f==='Tutti'||c.status===f)&&[c.title,c.code,c.process,c.description,c.tags].join(' ').toLowerCase().includes(q)).map(c=>'<section><b>'+esc(c.title)+'</b><p>'+esc(c.code)+' · '+esc(c.status)+' · '+esc(c.date)+'</p>'+btn('Apri',"openCase('"+c.id+"')")+'</section>').join('')||'<p>Nessun risultato.</p>'}
@@ -25,4 +60,212 @@ function exportReport(){let c=getC();let lines=[c.title,'Tipologia: '+c.type,'Da
 function exportActions(){let c=getC(),cell=v=>{let x=String(v??'');if(/^[=+@\-\t\r]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};downloadText('Azioni-'+c.id+'.csv','\uFEFF'+[['Azione','Responsabile','Scadenza','Stato'],...c.actions.map(a=>[a.title,a.owner,a.date,a.done?'Completata':'Aperta'])].map(r=>r.map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8')}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));a.download='AppProblemSolving-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function normalizeBackup(x){if(!x||!Array.isArray(x.cases)||!Array.isArray(x.quick)||!Array.isArray(x.templates))throw Error('Struttura non valida');const str=v=>typeof v==='string'?v:'';const tool=t=>{if(!t||!tools.includes(t.name)||!t.data||typeof t.data!=='object')throw Error('Strumento non valido');return {id:id(),name:t.name,data:Object.fromEntries(Object.entries(t.data).filter(([k,v])=>/^\d+$/.test(k)&&typeof v==='string'))}};let pin=null;let cases=x.cases.map(c=>{if(!c||!Array.isArray(c.tools)||!Array.isArray(c.actions))throw Error('Fascicolo non valido');let n={id:id(),tools:c.tools.map(tool),actions:c.actions.map(a=>({id:id(),title:str(a.title),owner:str(a.owner),date:str(a.date),done:a.done===true}))};for(let k of ['title','type','date','code','process','description','tags','priority','status','notes','effect'])n[k]=str(c[k]);if(c.id===x.pin)pin=n.id;return n});let p=x.prefs||{},safePrefs=p=>({accent:/^#[0-9a-f]{6}$/i.test(p?.accent)?p.accent:'#C5E8D6',dark:p?.dark===true,glass:Math.min(95,Math.max(20,Number(p?.glass)||50)),radius:Math.min(32,Math.max(6,Number(p?.radius)||22)),font:[14,16,18,20].includes(p?.font)?p.font:16});return {cases,quick:x.quick.map(tool),templates:x.templates.map(t=>({id:id(),name:str(t.name),tools:Array.isArray(t.tools)?t.tools.filter(n=>tools.includes(n)):[]})),pin,prefs:{...safePrefs(p),name:str(p.name)||'AppProblemSolving',study:safePrefs(p.study),favs:Array.isArray(p.favs)?p.favs.filter(n=>tools.includes(n)):[],graphs:p.graphs!==false,stats:p.stats!==false,favorites:p.favorites!==false,labels:Object.fromEntries(['Home','Fascicoli','Strumenti','Academy'].map(n=>[n,str(p.labels?.[n])||n]))}}}
 async function restoreFile(el){try{if(!el.files[0])return;if(el.files[0].size>10000000)throw Error('File troppo grande');let x=normalizeBackup(JSON.parse(await el.files[0].text()));if(confirm('Sostituire tutti i dati locali? Esporta prima un backup.')){s=x;save();go('Home')}}catch(e){alert('Backup non valido o troppo grande')}finally{el.value=''}}render();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);</script></html>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);</script>
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyBmhkKww3N-F4btREviYOcM2Z9mRuHLlcg",
+  authDomain: "centrodicontrollo-388ee.firebaseapp.com",
+  projectId: "centrodicontrollo-388ee",
+  storageBucket: "centrodicontrollo-388ee.firebasestorage.app",
+  messagingSenderId: "341704822886",
+  appId: "1:341704822886:web:c99034aa0e6918517edda7"
+};
+const owner = "GnC0aNRUGIMyZDkoQ9lQtW0nQPh1";
+const status = message => { $("cloud-status").textContent = message; };
+const encoder = new TextEncoder();
+const digest = async payload => Array.from(
+  new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(payload))),
+  byte => byte.toString(16).padStart(2, "0")
+).join("");
+
+function chooseSync(localHash, remote, base, empty, resolution) {
+  if (remote?.hash === localHash) return "equal";
+  if (resolution) return resolution;
+  if (!remote && !base) return empty ? "equal" : "upload";
+  if (remote && !base && empty) return "download";
+  if (remote?.revision === base?.revision && base) return "upload";
+  if (remote && localHash === base?.hash) return "download";
+  return "conflict";
+}
+
+function readArchive(payload) {
+  const data = JSON.parse(payload);
+  normalizeBackup(data);
+  const items = [...data.cases, ...data.quick, ...data.templates,
+    ...data.cases.flatMap(item => [...item.actions, ...item.tools])];
+  if (items.some(item => typeof item.id !== "string" || !/^[a-zA-Z0-9_-]+$/.test(item.id))) {
+    throw Error("Identificativi dell’archivio non validi.");
+  }
+  for (const prefs of [data.prefs, data.prefs?.study]) {
+    if (!prefs || typeof prefs.accent !== "string" ||
+        [prefs.glass, prefs.radius, prefs.font].some(v => v != null && !Number.isFinite(v))) {
+      throw Error("Preferenze dell’archivio non valide.");
+    }
+  }
+  if (!Array.isArray(data.prefs.favs) || data.prefs.favs.some(name => !tools.includes(name))) {
+    throw Error("Preferiti dell’archivio non validi.");
+  }
+  return data;
+}
+
+async function startCloud() {
+  const [{initializeApp}, authSdk, dbSdk] = await Promise.all([
+    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js")
+  ]);
+  const app = initializeApp(firebaseConfig);
+  const auth = authSdk.getAuth(app);
+  const db = dbSdk.getFirestore(app);
+  const ref = dbSdk.doc(db, "problem_solving", owner);
+  const baseKey = KEY + ":firebase:" + owner;
+  let busy = false;
+  let conflict;
+  let session = 0;
+
+  function showConflict(value) {
+    conflict = value;
+    $("cloud-conflict").hidden = !value;
+    $("cloud-export-remote").hidden = !value?.remote;
+    $("cloud-keep-remote").hidden = !value?.remote;
+  }
+
+  function setBusy(value) {
+    busy = value;
+    $("cloud").querySelectorAll("button").forEach(button => { button.disabled = value; });
+  }
+
+  function explain(error) {
+    if (error.code === "permission-denied") return "Accesso a Firestore negato. Verifica l’account autorizzato e le regole pubblicate.";
+    if (error.code === "unavailable") return "Firestore non raggiungibile. Le modifiche locali restano sul dispositivo.";
+    return "Sincronizzazione sospesa. " + error.message;
+  }
+
+  async function sync(resolution) {
+    if (busy || auth.currentUser?.uid !== owner) return;
+    if ($("dlg").open) {
+      status("Chiudi la finestra di modifica prima di sincronizzare.");
+      return;
+    }
+
+    const expected = resolution ? conflict : null;
+    const initialSession = session;
+    setBusy(true);
+    showConflict(null);
+    status("Verifica delle copie in corso…");
+    try {
+      const local = JSON.stringify(s);
+      if (localStorage.getItem(KEY) !== localSource || (localSource !== null && local !== localSource)) {
+        throw Error("La copia in memoria è diversa dal salvataggio del browser. Scarica un backup e ricarica la pagina.");
+      }
+      const localHash = await digest(local);
+      const base = JSON.parse(localStorage.getItem(baseKey) || "null");
+      const nextRevision = id();
+      const result = await dbSdk.runTransaction(db, async transaction => {
+        if (session !== initialSession || auth.currentUser?.uid !== owner) throw Error("Sessione cambiata.");
+        const snapshot = await transaction.get(ref);
+        let remote = null;
+        if (snapshot.exists()) {
+          const {payload, revision} = snapshot.data();
+          if (typeof payload !== "string" || typeof revision !== "string" || !revision) {
+            throw Error("Formato dell’archivio Firebase sconosciuto. La copia su Firebase è stata conservata.");
+          }
+          remote = {payload, revision, archive: readArchive(payload), hash: await digest(payload)};
+        }
+        if (expected && (expected.local !== local || expected.remote?.revision !== remote?.revision ||
+                         expected.remote?.payload !== remote?.payload)) {
+          return {kind: "conflict", remote};
+        }
+        const kind = chooseSync(localHash, remote, base, local === initialArchive, resolution);
+        if (kind === "upload") {
+          if (encoder.encode(local).byteLength > 1000000) throw Error("Archivio troppo grande per Firebase. Scarica un backup.");
+          readArchive(local);
+          transaction.set(ref, {payload: local, revision: nextRevision});
+        }
+        return {kind, remote};
+      });
+
+      if (session !== initialSession) return;
+      const {kind, remote} = result;
+      if (kind === "conflict") {
+        showConflict({local, remote});
+        status(remote ? "Conflitto. Nessuna copia è stata sostituita."
+          : "L’archivio Firebase è stato rimosso. Puoi inviare di nuovo la copia locale.");
+        return;
+      }
+      if (kind === "download") {
+        if (JSON.stringify(s) !== local || localStorage.getItem(KEY) !== localSource ||
+            $("dlg").open || $("main").contains(document.activeElement) &&
+            document.activeElement.matches("input, textarea, select")) {
+          throw Error("Sono in corso modifiche locali. Salvale e avvia di nuovo la sincronizzazione.");
+        }
+        localStorage.setItem(KEY, remote.payload);
+        localSource = remote.payload;
+        s = remote.archive;
+        go("Home");
+      }
+      const revision = kind === "upload" ? nextRevision : remote?.revision;
+      if (revision) localStorage.setItem(baseKey, JSON.stringify({
+        revision, hash: kind === "download" ? remote.hash : localHash
+      }));
+      if (kind === "equal") {
+        status(remote ? "Le copie coincidono. Nessuna modifica da sincronizzare."
+          : "Nessun archivio da inviare. Crea un fascicolo e sincronizza di nuovo.");
+      } else if (kind === "download") {
+        status("Archivio scaricato da Firebase.");
+      } else {
+        status(JSON.stringify(s) === local ? "Archivio inviato a Firebase."
+          : "Copia inviata. Ci sono modifiche locali successive da sincronizzare.");
+      }
+    } catch (error) {
+      if (session === initialSession) status(explain(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  $("cloud-login").addEventListener("submit", async event => {
+    event.preventDefault();
+    if (busy) return;
+    const form = event.currentTarget;
+    const {email, password} = form.elements;
+    setBusy(true);
+    try {
+      await authSdk.signInWithEmailAndPassword(auth, email.value.trim(), password.value);
+    } catch {
+      status("Accesso non riuscito. Verifica email, password e connessione.");
+    } finally {
+      password.value = "";
+      setBusy(false);
+    }
+  });
+
+  authSdk.onAuthStateChanged(auth, user => {
+    session++;
+    showConflict(null);
+    const authorized = user?.uid === owner;
+    $("cloud-login").hidden = Boolean(user);
+    $("cloud-controls").hidden = !user;
+    $("cloud-sync").hidden = !authorized;
+    $("cloud-account").textContent = user?.email || "";
+    status(authorized ? "Modifiche salvate nel browser. Usa «Sincronizza adesso» per aggiornare le copie."
+      : user ? "Questo account non è autorizzato a sincronizzare l’archivio."
+      : "Salvataggio locale attivo. Accedi con l’account Firebase già autorizzato.");
+  }, () => status("Impossibile verificare la sessione Firebase. Il salvataggio locale resta attivo."));
+
+  $("cloud-sync").onclick = () => sync();
+  $("cloud-logout").onclick = async () => {
+    try { await authSdk.signOut(auth); }
+    catch { status("Uscita non riuscita. Riprova."); }
+  };
+  $("cloud-export-local").onclick = () => downloadText("ProblemSolving-locale.json", conflict.local, "application/json");
+  $("cloud-export-remote").onclick = () => downloadText("ProblemSolving-Firebase.json", conflict.remote?.payload ?? "null", "application/json");
+  $("cloud-keep-local").onclick = () => {
+    if (confirm("Sostituire la copia Firebase con l’archivio locale? Scarica prima la copia Firebase da conservare.")) sync("upload");
+  };
+  $("cloud-keep-remote").onclick = () => {
+    if (conflict.remote && confirm("Sostituire l’archivio locale con la copia Firebase?")) sync("download");
+  };
+}
+startCloud().catch(() => status("Firebase non disponibile. Puoi continuare a lavorare in locale."));
+</script></html>
