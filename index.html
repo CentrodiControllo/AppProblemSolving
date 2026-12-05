@@ -208,9 +208,15 @@ async function startCloud() {
       if (revision) localStorage.setItem(baseKey, JSON.stringify({
         revision, hash: kind === "download" ? remote.hash : localHash
       }));
-      status(JSON.stringify(s) === local || kind === "download"
-        ? "Sincronizzazione completata."
-        : "Copia inviata. Ci sono modifiche locali successive da sincronizzare.");
+      if (kind === "equal") {
+        status(remote ? "Le copie coincidono. Nessuna modifica da sincronizzare."
+          : "Nessun archivio da inviare. Crea un fascicolo e sincronizza di nuovo.");
+      } else if (kind === "download") {
+        status("Archivio scaricato da Firebase.");
+      } else {
+        status(JSON.stringify(s) === local ? "Archivio inviato a Firebase."
+          : "Copia inviata. Ci sono modifiche locali successive da sincronizzare.");
+      }
     } catch (error) {
       if (session === initialSession) status(explain(error));
     } finally {
