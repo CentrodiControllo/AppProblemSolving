@@ -34,6 +34,37 @@ function ncDescription(data) {
   return text.join(' ');
 }
 
+const ncArchivedStatus = value => typeof value === 'string' && value.startsWith('archived_');
+
+function ncCaseVisible(item) {
+  if (!isNcCase(item)) return true;
+  const remote = ncInbox.get(item.ncObservationId);
+  return remote ? !ncArchivedStatus(remote.status) : item.ncArchived !== true;
+}
+
+async function removeNcCase(item) {
+  if (ncPending || !confirm('Sei sicuro di voler rimuovere il fascicolo, la rilevazione e l’attività collegata? Puoi ripristinarli in ToDoApp, sotto Rilevazioni rimosse.')) return;
+  const key = item.ncObservationId;
+  const data = ncInbox.get(key);
+  if (!data || !ncGateway || ncArchivedStatus(data.status)) {
+    alert('La rilevazione non è disponibile. Verifica la connessione e riprova.');
+    return;
+  }
+  ncPending = true;
+  try {
+    const status = await changeNcRemote(key,'archived_' + data.status,data.status,ncGateway);
+    ncInbox.set(key,{...data,status});
+    item.ncArchived = true;
+    save();
+    go('Home');
+  } catch {
+    alert('Rimozione non riuscita. Riapri la rilevazione dalla Home e riprova.');
+  } finally {
+    ncPending = false;
+    mountNcInbox();
+  }
+}
+
 function mountNcInbox() {
   if (page !== 'Home' || current) return;
   let section = $('nc-inbox');
@@ -51,6 +82,7 @@ function mountNcInbox() {
   const list = document.createElement('div');
   list.className = 'grid';
   for (const [key,data] of ncInbox) {
+    if (ncArchivedStatus(data.status)) continue;
     const row = document.createElement('article');
     row.className = 'panel';
     const title = document.createElement('h3');
@@ -86,8 +118,11 @@ function watchNcInbox(connection) {
       ncInbox = new Map(snapshot.docs
         .filter(doc => ncIdPattern.test(doc.id))
         .map(doc => [doc.id,doc.data()]));
-      ncMessage = ncInbox.size ? '' : 'Nessuna rilevazione condivisa.';
-      mountNcInbox();
+      ncMessage = [...ncInbox.values()].some(data => !ncArchivedStatus(data.status))
+        ? '' : 'Nessuna rilevazione condivisa da elaborare.';
+      if (isNcCase(getC()) && !ncCaseVisible(getC())) go('Home');
+      else if (page === 'Home' && !current) home();
+      else if (page === 'Fascicoli' && !current) listCases();
     }, () => {
       if (ncGateway !== connection) return;
       ncInbox = new Map();
@@ -114,7 +149,7 @@ async function changeNcRemote(key, status, expected, connection) {
 
 async function openNcCase(key) {
   const data = ncInbox.get(key);
-  if (!data || !ncGateway || ncPending) return;
+  if (!data || !ncGateway || ncPending || ncArchivedStatus(data.status)) return;
   const connection = ncGateway;
   const description = ncDescription(data);
   const title = 'NC-' + key.toUpperCase();
@@ -142,7 +177,9 @@ async function openNcCase(key) {
     const updated = ncInbox.get(key)?.status || data.status;
     const previousStatus = item.status;
     item.status = updated === 'done' ? 'Chiuso' : 'In analisi';
-    if (previousStatus !== item.status) save();
+    const wasArchived = item.ncArchived === true;
+    delete item.ncArchived;
+    if (previousStatus !== item.status || wasArchived) save();
     if (!prior || data.status === 'todo') {
       prepareGeminiDraft(item.id,description + ' Aiutami a impostare l’analisi del problema, un passo alla volta.',true);
     }
