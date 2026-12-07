@@ -429,6 +429,7 @@ try{localSource=localStorage.getItem(KEY);let x=JSON.parse(localSource);if(x)s=x
     const payload=JSON.stringify(s);
     localStorage.setItem(KEY,payload);
     localSource=payload;
+    window.dispatchEvent(new Event('ps-local-saved'));
     return true;
   } catch(e) {
     alert('Salvataggio locale non riuscito. Esporta questa copia con Backup prima di ricaricare la pagina.');
@@ -816,6 +817,34 @@ async function startCloud() {
   let busy = false;
   let conflict;
   let session = 0;
+  let autoTimer;
+  let autoPending = false;
+  function autoSyncAllowed() {
+    return auth.currentUser?.uid === owner && navigator.onLine &&
+      document.visibilityState === 'visible' && !document.querySelector('dialog[open]') &&
+      !document.activeElement?.matches('input, textarea, select, [contenteditable="true"]');
+  }
+  function scheduleAutoSync(delay = 1800) {
+    if (auth.currentUser?.uid !== owner || conflict) return;
+    autoPending = true;
+    clearTimeout(autoTimer);
+    autoTimer = setTimeout(() => {
+      if (!autoPending || conflict || busy || !autoSyncAllowed()) return;
+      autoPending = false;
+      void sync(undefined, true);
+    }, delay);
+  }
+  window.addEventListener('ps-local-saved', () => scheduleAutoSync());
+  window.addEventListener('online', () => scheduleAutoSync(100));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') scheduleAutoSync(100);
+  });
+  document.addEventListener('focusout', () => {
+    if (autoPending) scheduleAutoSync();
+  });
+  setInterval(() => {
+    if (!busy && autoSyncAllowed()) scheduleAutoSync(100);
+  }, 60000);
 
   function showConflict(value) {
     conflict = value;
@@ -835,8 +864,9 @@ async function startCloud() {
     return "Sincronizzazione sospesa. " + error.message;
   }
 
-  async function sync(resolution) {
+  async function sync(resolution, automatic = false) {
     if (busy || auth.currentUser?.uid !== owner) return;
+    if (automatic && (conflict || !autoSyncAllowed())) return;
     if ($("dlg").open) {
       status("Chiudi la finestra di modifica prima di sincronizzare.");
       return;
@@ -889,6 +919,12 @@ async function startCloud() {
         return;
       }
       if (kind === "download") {
+        // Non sostituire la vista di un fascicolo o strumento mentre l'utente lavora.
+        if (automatic && (current || !["Home","Fascicoli"].includes(page) || !autoSyncAllowed())) {
+          autoPending = true;
+          status("Aggiornamento disponibile. Torna alla Home o all’archivio per riceverlo automaticamente.");
+          return;
+        }
         if (JSON.stringify(s) !== localSnapshot || localStorage.getItem(KEY) !== localSource ||
             $("dlg").open || $("main").contains(document.activeElement) &&
             document.activeElement.matches("input, textarea, select")) {
@@ -900,7 +936,7 @@ async function startCloud() {
         localSource = payload;
         s = merged;
         refreshTodoLinks();
-        go("Home");
+        if (automatic) render(); else go("Home");
       }
       const revision = kind === "upload" ? nextRevision : remote?.revision;
       if (revision) localStorage.setItem(baseKey, JSON.stringify({
@@ -919,6 +955,7 @@ async function startCloud() {
       if (session === initialSession) status(explain(error));
     } finally {
       setBusy(false);
+      if (autoPending && !conflict && autoSyncAllowed() && !automatic) scheduleAutoSync();
     }
   }
 
@@ -1019,6 +1056,8 @@ async function startCloud() {
   authSdk.onAuthStateChanged(auth, user => {
     geminiAccountChanged(user);
     session++;
+    clearTimeout(autoTimer);
+    autoPending = false;
     showConflict(null);
     const authorized = user?.uid === owner;
     startTodoLinks(authorized);
@@ -1027,9 +1066,10 @@ async function startCloud() {
     $("cloud-controls").hidden = !user;
     $("cloud-sync").hidden = !authorized;
     $("cloud-account").textContent = user?.email || "";
-    status(authorized ? "Modifiche salvate nel browser. Usa «Sincronizza adesso» per aggiornare le copie."
+    status(authorized ? "Sincronizzazione automatica attiva. Verifica delle copie in preparazione…"
       : user ? "Questo account non è autorizzato a sincronizzare l’archivio."
       : "Salvataggio locale attivo. Accedi con l’account Firebase già autorizzato.");
+    if (authorized) scheduleAutoSync(100);
   }, () => status("Impossibile verificare la sessione Firebase. Il salvataggio locale resta attivo."));
 
   $("cloud-sync").onclick = () => sync();
