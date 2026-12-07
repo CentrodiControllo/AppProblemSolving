@@ -444,7 +444,7 @@ try{localSource=localStorage.getItem(KEY);let x=JSON.parse(localSource);if(x)s=x
       : 'Salvataggio non riuscito. Usa Backup per conservare questa copia.';
   }
 }
-function go(p){page=p;current=null;if(p==='Academy'&&location.hash!=='#academy')history.replaceState(null,'','#academy');if(p!=='Academy'&&location.hash==='#academy')history.replaceState(null,'',location.pathname+location.search);render()}function btn(t,js){return '<button onclick="'+js+'">'+esc(t)+'</button>'}function render(){let p=page==='Academy'?s.prefs.study:s.prefs;document.body.classList.toggle('dark',p.dark);document.body.style.setProperty('--accent',p.accent);document.body.style.setProperty('--round',(p.radius??22)+'px');document.body.style.setProperty('--glass',(p.glass??50)/100);document.body.style.fontSize=(p.font??16)+'px';$('brand').textContent=s.prefs.name;$('nav').innerHTML=['Home','Fascicoli','Strumenti','Academy'].map(n=>'<button class="'+(page===n?'active':'')+'"'+(page===n?' aria-current="page"':'')+' onclick="go(\''+n+'\')">'+uiIcon(n)+'<span>'+esc(s.prefs.labels?.[n]||n)+'</span></button>').join('');if(current){detail();return}if(page==='Home')home();if(page==='Fascicoli')archive();if(page==='Strumenti')toolbox();if(page==='Academy'){if(typeof renderAcademy==='function')renderAcademy();else $('main').innerHTML='<section><h2>Academy</h2><p>Le lezioni non sono disponibili. Ricarica la pagina per riprovare.</p></section>'}}
+function go(p){page=p;current=null;if(p==='Academy'&&location.hash!=='#academy')history.replaceState(null,'','#academy');if(p!=='Academy'&&location.hash==='#academy')history.replaceState(null,'',location.pathname+location.search);render();window.dispatchEvent(new Event('ps-view-changed'))}function btn(t,js){return '<button onclick="'+js+'">'+esc(t)+'</button>'}function render(){let p=page==='Academy'?s.prefs.study:s.prefs;document.body.classList.toggle('dark',p.dark);document.body.style.setProperty('--accent',p.accent);document.body.style.setProperty('--round',(p.radius??22)+'px');document.body.style.setProperty('--glass',(p.glass??50)/100);document.body.style.fontSize=(p.font??16)+'px';$('brand').textContent=s.prefs.name;$('nav').innerHTML=['Home','Fascicoli','Strumenti','Academy'].map(n=>'<button class="'+(page===n?'active':'')+'"'+(page===n?' aria-current="page"':'')+' onclick="go(\''+n+'\')">'+uiIcon(n)+'<span>'+esc(s.prefs.labels?.[n]||n)+'</span></button>').join('');if(current){detail();return}if(page==='Home')home();if(page==='Fascicoli')archive();if(page==='Strumenti')toolbox();if(page==='Academy'){if(typeof renderAcademy==='function')renderAcademy();else $('main').innerHTML='<section><h2>Academy</h2><p>Le lezioni non sono disponibili. Ricarica la pagina per riprovare.</p></section>'}}
 const uiIcons = {
   Home: '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/>',
   Fascicoli: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -835,6 +835,7 @@ async function startCloud() {
     }, delay);
   }
   window.addEventListener('ps-local-saved', () => scheduleAutoSync());
+  window.addEventListener('ps-view-changed', () => { if (autoPending) scheduleAutoSync(100); });
   window.addEventListener('online', () => scheduleAutoSync(100));
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') scheduleAutoSync(100);
@@ -903,6 +904,8 @@ async function startCloud() {
         }
         const kind = chooseSync(localHash, remote, base, local === initialArchive, resolution);
         if (kind === "upload") {
+          // Un archivio locale mai sincronizzato richiede una prima conferma esplicita.
+          if (automatic && !base) return {kind:"first-upload", remote};
           if (encoder.encode(local).byteLength > 1000000) throw Error("Archivio troppo grande per Firebase. Scarica un backup.");
           readArchive(local);
           transaction.set(ref, {payload: local, revision: nextRevision});
@@ -912,6 +915,10 @@ async function startCloud() {
 
       if (session !== initialSession) return;
       const {kind, remote} = result;
+      if (kind === "first-upload") {
+        status("Archivio locale non ancora autorizzato al cloud. Verifica che contenga solo dati consentiti, poi usa «Sincronizza adesso» una volta.");
+        return;
+      }
       if (kind === "conflict") {
         showConflict({local, remote});
         status(remote ? "Conflitto. Nessuna copia è stata sostituita."
@@ -955,7 +962,7 @@ async function startCloud() {
       if (session === initialSession) status(explain(error));
     } finally {
       setBusy(false);
-      if (autoPending && !conflict && autoSyncAllowed() && !automatic) scheduleAutoSync();
+      if (autoPending && !conflict && autoSyncAllowed() && (!automatic || (!current && ["Home","Fascicoli"].includes(page)))) scheduleAutoSync();
     }
   }
 
