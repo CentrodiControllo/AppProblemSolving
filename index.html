@@ -369,6 +369,14 @@ body:not(.dark) .case-save-footer .case-save-button {
  @media(max-width:760px){.gemini-layout.gemini-open{grid-template-columns:1fr}.gemini-chat{position:static;max-height:none}}
  @media print{.gemini-layout.gemini-open{display:block}}
  .gemini-case-content .guided-scroll{position:relative}
+ .nc-case-fields{min-width:0}
+ .nc-case-fields summary{cursor:pointer;font-weight:650}
+ .nc-case-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.65rem}
+ .nc-case-grid label{display:grid;gap:.25rem;min-width:0;align-content:start;margin:0}
+ .nc-case-grid :is(input,textarea,select){min-width:0;width:100%;margin:0}
+ .nc-case-grid .nc-case-wide{grid-column:1/-1}
+ .nc-case-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-start}
+ .nc-case-actions button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
  .case-toolbar,.case-save-footer .row,.corrective-action-controls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-start}
  .case-toolbar button,.case-save-footer .row button,.corrective-action-controls button{max-width:100%;height:auto;white-space:normal;overflow-wrap:anywhere}
  @media(max-width:480px){.case-toolbar button{flex:1 1 10rem}}
@@ -410,7 +418,7 @@ body:not(.dark) .case-save-footer .case-save-button {
     </div>
   </div>
 </header><main id="main"></main><dialog id="dlg"></dialog><script src="./academy-content.js"></script><script src="./academy.js"></script><script src="./guided-tools.js"></script><script src="./case-workflow.js"></script><script src="./gemini-assistant.js"></script>
-<script src="./rilevazioni-nc.js?v=2"></script><script>
+<script src="./rilevazioni-nc.js?v=3"></script><script>
 const KEY='appProblemSolving_v1', tools=['5 Why','Ishikawa','Pareto','5W2H','8D','PDCA','A3','5S','Matrice priorità','RCA','Piano azioni'];const fields={'5 Why':['Problema','Perché 1','Perché 2','Perché 3','Perché 4','Perché 5','Causa ipotizzata','Evidenza di verifica'],Ishikawa:['Effetto','Metodo','Macchina','Materiale','Manodopera','Misura','Ambiente','Verifica delle cause'],'5W2H':['What – cosa','Why – perché','Where – dove','When – quando','Who – chi','How – come','How much – quanto'],'8D':['D1 Team','D2 Problema','D3 Contenimento','D4 Cause','D5 Azioni permanenti','D6 Attuazione','D7 Prevenzione','D8 Chiusura'],PDCA:['Plan','Do','Check','Act'],A3:['Contesto','Situazione attuale','Obiettivo','Cause','Contromisure','Piano','Verifica'],'5S':['Separare','Ordinare','Pulire','Standardizzare','Mantenere'],'Matrice priorità':['Alternative','Criteri e pesi','Valutazioni','Decisione'],RCA:['Problema','Evidenze','Ipotesi','Verifica','Causa confermata'],'Piano azioni':['Obiettivo','Azioni','Responsabili','Scadenze','Verifica']};
 let s={cases:[],quick:[],templates:[],prefs:{name:'AppProblemSolving',accent:'#C5E8D6',dark:false,favs:['5 Why','Ishikawa','Pareto'],study:{accent:'#C5E8D6',dark:false},graphs:true},pin:null};const initialArchive=JSON.stringify(s);
 const caseActionKinds=['Contenimento','Correttiva','Preventiva'];
