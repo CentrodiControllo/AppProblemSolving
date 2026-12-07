@@ -40,10 +40,10 @@ function startGeminiCase(event) {
   const draft = event.currentTarget.elements.problem.value.trim();
   if (draft) newCase(draft);
 }
-function prepareGeminiDraft(caseId,description) {
+function prepareGeminiDraft(caseId,description,openOnMobile=false) {
   const state = geminiConversation(caseId);
   state.draft = description.slice(0,4000);
-  state.open = !matchMedia('(max-width:760px)').matches;
+  state.open = openOnMobile || !matchMedia('(max-width:760px)').matches;
 }
 
 function mountGeminiPanel(item) {
@@ -165,6 +165,7 @@ async function sendGeminiMessage(caseId) {
   const state=geminiConversation(caseId);
   const text=state.draft.trim();
   if (!text || text.length>4000 || state.busy || geminiUnavailable() || getC()?.id!==caseId) return;
+  if (isNcCase(getC()) && !confirm('Inviare questo messaggio a Google Gemini? Verifica che il testo e gli scambi precedenti non contengano dati riservati.')) return;
   const uid=geminiFirebase.auth.currentUser.uid;
   state.busy=true;
   state.error='';
@@ -180,7 +181,6 @@ async function sendGeminiMessage(caseId) {
     state.messages.push({role:'user',text},reply);
     if (state.draft.trim()===text) state.draft='';
   } catch (error) {
-    console.error(error);
     state.error=/429|resource.exhausted/i.test(String(error?.message))
       ? 'Limite di richieste raggiunto. Riprova più tardi.'
       : 'Gemini non ha risposto. Verifica la connessione o la configurazione e riprova.';
