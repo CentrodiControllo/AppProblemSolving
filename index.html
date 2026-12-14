@@ -1017,6 +1017,13 @@ async function startCloud() {
 
   function todoDocument(key) { return dbSdk.doc(todoCollection, key); }
 
+  function linkedReminderDocument(key) { return dbSdk.doc(db, 'reminder_linked', key); }
+  function syncLinkedReminder(transaction, ref, snapshot, value) {
+    if (!snapshot.exists()) return;
+    const reminder = JSON.parse(snapshot.data().payload);
+    transaction.set(ref,{payload:JSON.stringify({...reminder,title:value.title,nextDate:value.date,status:value.status,archived:!!value.archived})});
+  }
+
   const todoCloud = {
     publish(key, item, action) {
       const info = {title:action.title.trim(), owner:action.owner, date:action.date, caseTitle:item.title};
@@ -1024,10 +1031,13 @@ async function startCloud() {
       return runTodoTransaction(async transaction => {
         const ref = todoDocument(key);
         const snapshot = await transaction.get(ref);
+        const reminderRef = linkedReminderDocument(key);
+        const reminderSnapshot = await transaction.get(reminderRef);
         const previous = snapshot.exists() ? snapshot.data() : null;
         if (previous && previous.kind !== todoKind) throw Error('Identificativo ToDoApp già utilizzato.');
         const value = {...previous,...info,kind:todoKind,archived:false,status:previous && !previous.archived ? previous.status : initialStatus};
         transaction.set(ref,value);
+        syncLinkedReminder(transaction,reminderRef,reminderSnapshot,value);
         return value;
       });
     },
@@ -1035,10 +1045,13 @@ async function startCloud() {
       return runTodoTransaction(async transaction => {
         const ref = todoDocument(key);
         const snapshot = await transaction.get(ref);
+        const reminderRef = linkedReminderDocument(key);
+        const reminderSnapshot = await transaction.get(reminderRef);
         const old = snapshot.exists() ? snapshot.data() : null;
         if (!old || old.kind !== todoKind || old.archived) return null;
         const status = done ? 'done' : old.status === 'done' ? 'todo' : old.status;
         if (status !== old.status) transaction.update(ref,{status});
+        syncLinkedReminder(transaction,reminderRef,reminderSnapshot,{...old,status});
         return {...old,status};
       });
     },
@@ -1046,11 +1059,14 @@ async function startCloud() {
       return runTodoTransaction(async transaction => {
         const refs = keys.map(todoDocument);
         const docs = await Promise.all(refs.map(ref => transaction.get(ref)));
+        const reminderRefs = keys.map(linkedReminderDocument);
+        const reminderDocs = await Promise.all(reminderRefs.map(ref => transaction.get(ref)));
         const archived = [];
         docs.forEach((snapshot, index) => {
           const value = snapshot.exists() ? snapshot.data() : null;
           if (!value || value.kind !== todoKind || value.archived) return;
           transaction.update(refs[index],{archived:true});
+          syncLinkedReminder(transaction,reminderRefs[index],reminderDocs[index],{...value,archived:true});
           archived.push(keys[index]);
         });
         return archived;
